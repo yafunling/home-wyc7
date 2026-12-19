@@ -1,0 +1,11 @@
+{
+  "name": "ayang",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "node --check src/index.js && node --check public/assets/app.js",
+    "db:init": "npx --yes wrangler@4.173.1 d1 execute ayang-world-db --local --file=./schema.sql",
+    "dev": "npx --yes wrangler@4.173.1 dev --local",
+    "check:bundle": "npx --yes wrangler@4.173.1 deploy --dry-run"
+  }
+}

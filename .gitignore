@@ -1,0 +1,35 @@
+# Cloudflare Wrangler & local secrets
+.wrangler/
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+.env
+.env.*
+*.pem
+*.key
+
+# Local databases, dumps and exports
+*.sqlite*
+*.db
+*.db-*
+*.sql
+!/schema.sql
+!migrations/*.sql
+backups/
+exports/
+
+# Dependencies & build artifacts
+node_modules/
+dist/
+
+# Codex handoff packages & temporary files
+codex-handoff/
+*.zip
+*.log
+
+# OS / Editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

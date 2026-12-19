@@ -1,0 +1,1167 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f7f6ef">
+<title>阿揚世界</title>
+<link id="siteIcon" rel="icon" href="logo-light.png" type="image/png">
+<link rel=stylesheet href="assets/style.css?v=media1">
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onTurnstileApiLoad&render=explicit" async defer></script>
+</head>
+<body>
+<!-- ==================== TOP BAR ==================== -->
+<header class="topbar">
+<div class="topbar-left">
+<button class="icon-btn" id="menuToggle" aria-label="切換側邊欄">
+<svg class="ico" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+</button>
+<button class="brand" id="brandHome" aria-label="阿揚世界 — 回到首頁">
+<img class="brand-logo logo-light" src="logo-light.png" alt="阿揚世界">
+<img class="brand-logo logo-dark" src="logo.png" alt="阿揚世界">
+</button>
+</div>
+<div class="search-wrap">
+<input class="search-input" id="globalSearch" type="search" placeholder="搜尋研究、經文、行事曆、站內模組…" autocomplete="off">
+<svg class="ico search-ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+<div class="search-results" id="searchResults" role="listbox"></div>
+</div>
+<div class="topbar-right">
+<div id="authArea" style="display:flex;align-items:center;gap:8px;"></div>
+<button class="pill-btn" id="themeToggle" aria-label="切換黑白主題">
+<span id="themeIcon"></span>
+<span class="btn-txt" id="themeText">黑白</span>
+</button>
+</div>
+</header>
+<!-- ==================== APP SHELL ==================== -->
+<div class="shell">
+<div class="drawer-backdrop" id="drawerBackdrop"></div>
+<aside class="sidebar" id="sidebar" aria-label="主導覽選單">
+<nav class="nav-list" id="navList"></nav>
+<div class="sidebar-footer">
+<button class="collapse-btn" id="collapseBtn" title="展開或收回側邊欄">
+<svg class="ico" id="collapseIco" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6M9 12h11"/></svg>
+<span class="collapse-label">收回導覽欄</span>
+</button>
+</div>
+</aside>
+<main class="stage">
+<div class="stage-inner">
+<div class="crumb" id="pageCrumb">首頁</div>
+<!-- VIEW 1: 首頁（每日經文） -->
+<section class="view active" id="view-home">
+<div class="heading-row">
+<div>
+<div class="eyebrow">DAILY SCRIPTURE</div>
+<h1>每日經文</h1>
+</div>
+<div class="heading-right">
+<span class="meta-date" id="verseDate"></span>
+<button class="pill-btn" id="openSavedBtn">
+<svg class="ico" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg>
+<span>我的收藏</span>
+<span class="yts-count" id="verseSavedCount" hidden>0</span>
+</button>
+</div>
+</div>
+<article class="hero">
+<canvas id="mountainArt" width="1600" height="540" aria-hidden="true"></canvas>
+<div class="super" id="verseStamp"></div>
+<div class="quote" aria-hidden="true">“</div>
+<blockquote id="verseText"></blockquote>
+<div class="ref" id="verseRef"></div>
+<div class="actions">
+<button class="hero-btn" id="saveVerseBtn"></button>
+<button class="hero-btn" id="copyVerseBtn">
+<svg class="ico" viewBox="0 0 24 24"><path d="M9 8h11v13H9zM5 16H3V3h12v2"/></svg>
+<span>複製經文</span>
+</button>
+<button class="hero-btn" id="randomVerseBtn">
+<svg class="ico" viewBox="0 0 24 24"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
+<span>隨機換一節</span>
+</button>
+</div>
+</article>
+<div>
+<div class="section-row">
+<div>
+<div class="eyebrow">SCRIPTURE CALENDAR</div>
+<h2>經文日曆</h2>
+</div>
+<div class="arrows">
+<button class="arrow-btn" id="prevWeekBtn" aria-label="上一週">‹</button>
+<button class="arrow-btn" id="nextWeekBtn" aria-label="下一週">›</button>
+</div>
+</div>
+<div class="days-strip" id="weekStrip"></div>
+</div>
+</section>
+<!-- VIEW 2: 行事曆（個人私有行程本） -->
+<section class="view" id="view-calendar">
+<div class="heading-row">
+<div>
+<div class="eyebrow">PERSONAL PLANNER</div>
+<h1>行事曆</h1>
+</div>
+<span class="meta-date">個人私有行程本</span>
+</div>
+<div class="cal-shell">
+<div class="cal-main">
+<div class="cal-head">
+<div>
+<h2 id="calMonthYear"></h2>
+<div class="cal-sub">點選日期查看行程，色帶代表跨日行程</div>
+</div>
+<div class="cal-controls">
+<button class="pill-btn" id="calTodayBtn">今天</button>
+<div class="cal-ctrl-group">
+<button class="cal-ctrl-btn" id="calPrevBtn" aria-label="上個月">‹</button>
+<button class="cal-ctrl-btn" id="calNextBtn" aria-label="下個月">›</button>
+</div>
+</div>
+</div>
+<div class="cal-weekdays">
+<div class="sun">日</div>
+<div>一</div>
+<div>二</div>
+<div>三</div>
+<div>四</div>
+<div>五</div>
+<div class="sat">六</div>
+</div>
+<div class="cal-grid" id="calDaysGrid"></div>
+</div>
+<div class="cal-side">
+<div class="cal-side-head">
+<div>
+<div class="eyebrow">SELECTED DATE</div>
+<h3 class="cal-side-date" id="calSelectedTitle"></h3>
+</div>
+<button class="pill-btn primary" id="addEventBtn">
+<svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+<span>新增行程</span>
+</button>
+</div>
+<div class="storage-hint" id="calStorageHint"></div>
+<div class="event-list" id="calEventList"></div>
+</div>
+</div>
+</section>
+<!-- VIEW 3: 利息計算（整合自 利息實驗室，統一紙感松林風格） -->
+<section class="view" id="view-interest">
+<div class="heading-row">
+<div>
+<div class="eyebrow">INTEREST LAB · 貸款試算與融資解析</div>
+<h1>利息計算</h1>
+</div>
+<span class="meta-date">所有計算皆於瀏覽器本機執行</span>
+</div>
+<nav class="il-subnav" aria-label="利息計算章節快速跳轉">
+<button type="button" class="il-jump-btn" data-il-jump="il-lab">試算機</button>
+<button type="button" class="il-jump-btn" data-il-jump="il-statement">試算結果</button>
+<button type="button" class="il-jump-btn" data-il-jump="il-charts">錢流圖表</button>
+<button type="button" class="il-jump-btn" data-il-jump="il-schedule">還款明細</button>
+<button type="button" class="il-jump-btn" data-il-jump="il-pledge" id="ilNavPledge" hidden>股票質押</button>
+<button type="button" class="il-jump-btn" data-il-jump="il-terms">年限與寬限期</button>
+<button type="button" class="il-jump-btn" data-il-jump="il-cases">五大案件</button>
+<button type="button" class="il-jump-btn" data-il-jump="il-glossary">名詞速查</button>
+</nav>
+<div class="il-stack">
+<!-- 1. 主視覺華夫格圖 ＋ 試算條件 -->
+<div class="il-card" id="il-lab">
+<div class="il-hero-grid">
+<div>
+<div class="eyebrow">OUTLAY BREAKDOWN</div>
+<h2 class="il-headline" id="ilLiveHeadline">付給銀行的每 100 元，有 <span class="il-live-num" id="ilLiveNum">28</span> 元是利息。</h2>
+<p class="il-hero-sub" id="ilHeroSub"></p>
+<figure class="il-waffle-fig">
+<div class="il-waffle" id="ilWaffle" role="img" aria-label="總支出 100 格比例圖"></div>
+<figcaption>
+<ul class="il-legend" id="ilWafLegend"></ul>
+<p class="il-fig-note">一格代表總支出的 1%。總支出＝本金＋利息＋開辦費。</p>
+</figcaption>
+</figure>
+</div>
+<form class="il-panel" id="ilForm">
+<fieldset>
+<legend>從常見案件開始</legend>
+<div class="il-preset-row" id="ilPresetRow">
+<button type="button" data-preset="mortgage" aria-pressed="true">房貸</button>
+<button type="button" data-preset="car" aria-pressed="false">車貸</button>
+<button type="button" data-preset="credit" aria-pressed="false">信貸</button>
+<button type="button" data-preset="consumer" aria-pressed="false">消費貸</button>
+<button type="button" data-preset="pledge" aria-pressed="false">股票質押</button>
+</div>
+</fieldset>
+<div class="il-field">
+<div class="il-field-head">
+<label for="ilInPrincipal">借款本金</label>
+<span class="il-num-box"><input id="ilInPrincipal" inputmode="decimal" type="text" value="1000"><span class="il-unit">萬元</span></span>
+</div>
+<input class="il-range" id="ilRgPrincipal" type="range" min="0" max="1000" step="1" aria-label="借款本金滑桿">
+<p class="il-hint" id="ilHintPrincipal">＝ 10,000,000 元</p>
+</div>
+<div class="il-field">
+<div class="il-field-head">
+<label for="ilInRate">年利率</label>
+<span class="il-num-box"><input id="ilInRate" inputmode="decimal" type="text" value="2.2"><span class="il-unit">%</span></span>
+</div>
+<input class="il-range" id="ilRgRate" type="range" min="0" max="20" step="0.005" aria-label="年利率滑桿">
+<p class="il-hint" id="ilHintRate">月利率 0.1833%</p>
+</div>
+<div class="il-field-two">
+<div>
+<div class="il-field-head">
+<label for="ilInYears">總年限</label>
+<span class="il-num-box"><input id="ilInYears" inputmode="decimal" type="text" value="30"><span class="il-unit">年</span></span>
+</div>
+<input class="il-range" id="ilRgYears" type="range" min="1" max="40" step="1" aria-label="總年限滑桿">
+<p class="il-hint" id="ilHintYears">共 360 期（月）</p>
+</div>
+<div>
+<div class="il-field-head">
+<label for="ilInGrace">寬限期</label>
+<span class="il-num-box"><input id="ilInGrace" inputmode="decimal" type="text" value="3"><span class="il-unit">年</span></span>
+</div>
+<input class="il-range" id="ilRgGrace" type="range" min="0" max="10" step="1" aria-label="寬限期滑桿">
+<p class="il-hint" id="ilHintGrace">前 36 個月只繳利息</p>
+</div>
+</div>
+<fieldset class="il-methods">
+<legend>還款方式</legend>
+<label class="il-method"><input type="radio" name="ilMethod" value="annuity" checked><span><b>本息平均攤還</b><small>每月繳固定總額，最常見</small></span></label>
+<label class="il-method"><input type="radio" name="ilMethod" value="equalPrincipal"><span><b>本金平均攤還</b><small>每月還固定本金，起初負擔較重、總利息較省</small></span></label>
+<label class="il-method"><input type="radio" name="ilMethod" value="interestOnly"><span><b>按月繳息，到期還本</b><small>股票質押、短期週轉常見</small></span></label>
+</fieldset>
+<details class="il-more" id="ilMoreOpts">
+<summary>進階條件：費用、提前還本、擔保品</summary>
+<div class="il-field">
+<div class="il-field-head">
+<label for="ilInFee">開辦費／手續費</label>
+<span class="il-num-box"><input id="ilInFee" inputmode="decimal" type="text" value="0"><span class="il-unit">元</span></span>
+</div>
+<p class="il-hint">會計入 APR，視為撥款時一次付出。</p>
+</div>
+<div class="il-field">
+<div class="il-field-head">
+<label for="ilInExtra">攤還期每月多還本金</label>
+<span class="il-num-box"><input id="ilInExtra" inputmode="decimal" type="text" value="0"><span class="il-unit">元</span></span>
+</div>
+<p class="il-hint" id="ilHintExtra">試算提早還清能省多少利息。</p>
+</div>
+<div class="il-field">
+<div class="il-field-head">
+<label for="ilInCollateral">擔保品市值</label>
+<span class="il-num-box"><input id="ilInCollateral" inputmode="decimal" type="text" value="0"><span class="il-unit">萬元</span></span>
+</div>
+<p class="il-hint">填入大於 0 的數字，會展開股票質押維持率與壓力測試量尺。</p>
+</div>
+</details>
+<p class="il-form-msg" id="ilFormMsg" role="alert"></p>
+<div class="il-form-actions">
+<button type="button" class="pill-btn" id="ilResetBtn">還原此案件預設值</button>
+<button type="button" class="pill-btn" id="ilShareBtn">複製連結（含目前條件）</button>
+</div>
+</form>
+</div>
+</div>
+<!-- 2. 試算結果 -->
+<div class="il-card" id="il-statement">
+<div class="il-sec-head">
+<div class="eyebrow">STATEMENT &amp; APR</div>
+<h2>試算結果</h2>
+<p>以下數字隨上方條件即時更新，金額四捨五入到元。</p>
+</div>
+<dl class="il-ledger" id="ilLedger"></dl>
+<div class="il-insights" id="ilInsights"></div>
+</div>
+<!-- 3. 圖表區（長條圖 ＋ 折線圖） -->
+<div class="il-card" id="il-charts">
+<div class="il-sec-head">
+<div class="eyebrow">CASHFLOW CHARTS</div>
+<h2>錢流到哪裡去</h2>
+<p>滑鼠移過圖表（或點擊聚焦後用左右方向鍵）可看每期明細。逐期數字也列在下方的還款明細表。</p>
+</div>
+<div class="il-charts">
+<figure class="il-chart-fig">
+<figcaption>
+<b>每期繳款裡，本金與利息各佔多少</b>
+<span class="il-legend-inline"><i class="il-sw p"></i>本金<i class="il-sw i"></i>利息</span>
+</figcaption>
+<div class="il-chart" id="ilChartA" tabindex="0" role="group" aria-label="每期繳款組成長條圖"></div>
+</figure>
+<figure class="il-chart-fig">
+<figcaption>
+<b>剩餘本金與累積利息</b>
+<span class="il-legend-inline"><i class="il-sw p"></i>剩餘本金<i class="il-sw i"></i>累積利息</span>
+</figcaption>
+<div class="il-chart" id="ilChartB" tabindex="0" role="group" aria-label="剩餘本金與累積利息折線圖"></div>
+</figure>
+</div>
+</div>
+<!-- 4. 還款明細表 -->
+<div class="il-card" id="il-schedule">
+<div class="il-sec-head">
+<div class="eyebrow">AMORTIZATION SCHEDULE</div>
+<h2>還款明細表</h2>
+<p>可切換年度彙總或逐月，並匯出 CSV 用 Excel 開啟。</p>
+</div>
+<div class="il-tbl-bar">
+<div class="il-seg" role="group" aria-label="明細檢視方式">
+<button type="button" id="ilViewYear" aria-pressed="true">按年度</button>
+<button type="button" id="ilViewMonth" aria-pressed="false">逐月</button>
+</div>
+<button type="button" class="pill-btn primary" id="ilCsvBtn">匯出 CSV</button>
+</div>
+<div class="il-tbl-scroll" tabindex="0" role="region" aria-label="還款明細表，可捲動">
+<table class="il-tbl" id="ilTbl"></table>
+</div>
+</div>
+<!-- 5. 股票質押維持率（條件式顯示） -->
+<div class="il-card" id="il-pledge" hidden>
+<div class="il-sec-head">
+<div class="eyebrow">COLLATERAL MAINTENANCE</div>
+<h2>股票質押：離被追繳還有多遠</h2>
+<p>整戶擔保維持率＝擔保品市值 ÷ 借款金額。多數券商以 130% 為追繳線，實際門檻依你的契約。</p>
+</div>
+<dl class="il-ledger" id="ilPledgeLedger"></dl>
+<div class="il-stress">
+<label for="ilRgStress">假設擔保股票下跌 <b id="ilStressVal">0%</b></label>
+<input class="il-range" id="ilRgStress" type="range" min="0" max="60" step="1" value="0">
+<div class="il-gauge" id="ilGauge" role="img" aria-label="維持率量尺"></div>
+<p class="il-status" id="ilStressStatus" role="status"></p>
+</div>
+</div>
+<!-- 6. 年限與寬限期比較 -->
+<div class="il-card" id="il-terms">
+<div class="il-sec-head">
+<div class="eyebrow">TERMS &amp; GRACE PERIOD</div>
+<h2>年限與寬限期怎麼改變月付</h2>
+<p>利率是百分比，利息是金額：本金 × 年利率，就是一年的利息。年限和寬限期決定這筆利息要付多久。</p>
+</div>
+<div class="il-formula" role="group" aria-label="核心公式">
+<p class="il-f-label">每月應繳（本息平均攤還）</p>
+<math display="block" aria-label="每月應繳金額等於本金乘以月利率，除以一減一加月利率的負 n 次方">
+<mrow>
+<mi>M</mi><mo>=</mo><mi>P</mi><mo>×</mo>
+<mfrac>
+<mi>r</mi>
+<mrow><mn>1</mn><mo>−</mo><msup><mrow><mo>(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo>)</mo></mrow><mrow><mo>−</mo><mi>n</mi></mrow></msup></mrow>
+</mfrac>
+</mrow>
+</math>
+<ul class="il-f-vars">
+<li><b>P</b>開始攤還時的本金餘額</li>
+<li><b>r</b>月利率＝年利率 ÷ 12</li>
+<li><b>n</b>實際攤還本金的月數（總月數 − 寬限月數）</li>
+</ul>
+<p class="il-f-line">當月利息＝期初本金餘額 × r　　當月還本＝每月應繳 − 當月利息</p>
+</div>
+<div class="il-cmp-inputs">
+<div class="il-field-head">
+<label for="ilCmpP">比較用本金</label>
+<span class="il-num-box"><input id="ilCmpP" inputmode="decimal" type="text" value="100"><span class="il-unit">萬元</span></span>
+</div>
+<div class="il-field-head">
+<label for="ilCmpR">年利率</label>
+<span class="il-num-box"><input id="ilCmpR" inputmode="decimal" type="text" value="3"><span class="il-unit">%</span></span>
+</div>
+</div>
+<div class="il-tbl-scroll no-limit" tabindex="0" role="region" aria-label="三種方案比較表">
+<table class="il-tbl il-cmp" id="ilCmpTbl"></table>
+</div>
+<p class="il-takeaway" id="ilCmpNote"></p>
+</div>
+<!-- 7. 五大融資案件解析 -->
+<div class="il-card" id="il-cases">
+<div class="il-sec-head">
+<div class="eyebrow">FIVE FINANCING CASES</div>
+<h2>五大融資案件怎麼計息</h2>
+<p>擔保品不同，利率、費用與風險都不同。展開任一項，可把該案件的條件直接帶進上方試算機。</p>
+</div>
+<div class="il-case-head" aria-hidden="true">
+<span>案件類型</span><span>擔保品</span><span>常見年利率</span><span>常見期限</span>
+</div>
+<div id="ilCaseList"></div>
+<p class="il-fine">常見區間為一般市場概況，不是報價；實際核貸利率、費用與條件以各金融機構正式合約為準。</p>
+</div>
+<!-- 8. 貸款名詞速查 -->
+<div class="il-card" id="il-glossary">
+<div class="il-sec-head">
+<div class="eyebrow">LOAN GLOSSARY</div>
+<h2>貸款名詞速查</h2>
+<p>看合約或聽專員報價時，先在這裡確認每個詞是什麼意思。</p>
+</div>
+<div class="il-gl-bar">
+<input class="il-gl-search" id="ilGlSearch" type="search" placeholder="輸入關鍵字，例如：寬限、APR、追繳">
+<div class="il-chips" id="ilGlChips" role="group" aria-label="名詞分類"></div>
+</div>
+<p class="il-gl-count" id="ilGlCount" role="status"></p>
+<dl class="il-gl" id="ilGlList"></dl>
+</div>
+<div class="il-foot-note">
+<div>試算結果只供學習與初步估算，不構成借貸或投資建議；實際條件以金融機構正式合約為準。APR 以月內部報酬率 × 12 計算，與各銀行揭露值可能因進位與計息日差異而略有出入。</div>
+<div>資料依據：
+<a href="https://cna.com.tw/news/afe/202609170308.aspx" target="_blank" rel="noopener">中央社：央行 2026 年 9 月理監事會維持重貼現率 2%</a>；
+<a href="https://www.cna.com.tw/news/afe/202512180347.aspx" target="_blank" rel="noopener">中央社：五大銀行 2025 年 11 月新承做購屋貸款利率約 2.30%</a>；
+<a href="https://udn.com/news/story/7239/9653481" target="_blank" rel="noopener">聯合報：銀行局要求落實無擔保貸款 DBR 22 倍（2026/7/27）</a>。
+</div>
+</div>
+</div>
+<p class="il-sr" id="ilLiveSr" aria-live="polite"></p>
+</section>
+<section class="view" id="view-research">
+<div class="papers-intro">
+<div><div class="eyebrow">Independent Research</div>
+<h2>阿揚獨立研究</h2>
+<p>從家庭負債、消費心理到台灣在世界經濟中的位置，記錄我對經濟與社會的觀察。</p></div>
+<a class="papers-blog" href="https://wyc7.blogspot.com/" target="_blank" rel="noopener noreferrer">前往 Blogger 查詢 ↗</a>
+</div>
+<div class="papers-tools"><h3>研究報告 <small id="paperCount" aria-live="polite"></small></h3>
+<input type="search" id="paperQuery" placeholder="搜尋標題、主題或內文…" aria-label="搜尋研究報告"></div>
+<div class="papers-grid">
+<article class="paper-card">
+<svg aria-hidden="true" viewBox="0 0 320 170" style="background:var(--brand-soft);color:var(--il-p)" fill="currentColor">
+<circle cx="226" cy="60" r="38" fill="var(--gold)"/>
+<path d="M0 126Q64 62 149 111T320 94V170H0" opacity=".25"/>
+<path d="M0 148Q53 98 153 130T320 111V170H0" opacity=".53"/>
+<path d="M90 84L141 42L190 84V137H90" fill="var(--surface)"/>
+<path d="M141 42H188L237 84H190V137H229V84H190Z"/>
+<path d="M78 91L141 36L201 90" fill="none" stroke="currentColor" stroke-width="9"/>
+<path d="M129 137V102H151V137M132 75h16v16h-16"/>
+<g fill="var(--gold)" stroke="var(--gold-soft)" stroke-width="1.5"><rect x="181" y="126" width="53" height="10" rx="5"/><rect x="181" y="116" width="53" height="10" rx="5"/><rect x="181" y="106" width="53" height="10" rx="5"/><circle cx="243" cy="118" r="23"/></g>
+<text x="243" y="126" text-anchor="middle" font-size="24" fill="var(--gold-soft)">$</text></svg>
+<div class="paper-meta"><b>家庭財富</b><time datetime="2026-11-29">2026.11.29</time></div>
+<h3>為什麼財富最低的 20% 家庭，反而背負最多債務？</h3><p>從台灣家庭的資產與負債分布，探討收入、借貸成本與財富累積之間的關係。</p>
+<div class="paper-actions"><button type="button" aria-label="閱讀報告・為什麼財富最低的 20% 家庭，反而背負最多債務？">閱讀報告 →</button>
+<a href="https://wyc7.blogspot.com/2026/11/20.html" target="_blank" rel="noopener noreferrer">原文 ↗</a></div>
+<template><div class="paper-links"><a href="https://wyc7.blogspot.com/2026/11/20.html" target="_blank" rel="noopener noreferrer">Blogger 原文 ↗</a>
+<a href="https://www.youtube.com/watch?v=21dafeV86RE" target="_blank" rel="noopener noreferrer">觀看影片 ↗</a></div>
+<h1>台灣的負債困境：為什麼財富最低的20%家庭，反而背負最多債務？</h1><h2>一、台灣正在走向高負債社會</h2><p>根據金融聯合徵信中心統計，2025年底台灣個人貸款人數達516.6萬人，約占全國人口的22%。</p><div class="paper-table"><table><thead><tr><th>項目</th><th>2016年底</th><th>2025年底</th><th>增幅</th></tr></thead><tbody><tr><td>貸款總人數</td><td>    465.4萬人</td><td>        516.6萬人</td><td>         11.0%</td></tr><tr><td>平均個人貸款</td><td>289.4萬元</td><td>465.7萬元</td><td>60.9%</td></tr><tr><td>個人貸款總額</td><td>13.47兆元</td><td>24.06兆元</td><td>78.6%</td></tr></tbody></table></div><p>負債金額的增長速度遠高於負債人口的增長速度。這反映出台灣個人負債規模正在快速擴張。 </p><p>然而，真正令人擔憂的並不是整體負債金額，而是經濟弱勢家庭的負債程度。</p><h2>二、財富最低的家庭，竟然背負最多債務</h2><p>根據行政院主計總處2021年底家庭財富分配統計：</p><div class="paper-table"><table><thead><tr><th>家庭財富階層</th><th>平均總資產</th><th>平均負債</th><th>平均淨資產</th><th>負債占資產比率</th></tr></thead><tbody><tr><td>最低20%</td><td>482萬</td><td><strong>405萬</strong></td><td>77萬</td><td><strong>84.0%</strong></td></tr><tr><td>20～40%</td><td>640萬</td><td>148萬</td><td>493萬</td><td>23.1%</td></tr><tr><td>40～60%</td><td>1,074萬</td><td>167萬</td><td>906萬</td><td>15.5%</td></tr><tr><td>60～80%</td><td>1,729萬</td><td>149萬</td><td>1,581萬</td><td>8.6%</td></tr><tr><td>最高20%</td><td>5,365萬</td><td>233萬</td><td>5,133萬</td><td>4.3%</td></tr></tbody></table></div><p>資料來源：行政院主計總處《111年國富統計報告》第32頁。 </p><p>這組數據呈現出令人不安的現象：</p><ul><li>財富最低20%的家庭，平均負債比最富裕20%的家庭高出172萬元。</li><li>負債占資產比率高達84%。</li><li>平均淨資產僅剩77萬元。</li><li>平均金融性負債約為淨資產的5.26倍。</li></ul><p>財富最少的群體，反而承擔了最高的平均負債。</p><h2>三、405萬元負債，可能限制未來20年的人生</h2><p>假設405萬元貸款採用本息平均攤還：</p><div class="paper-table"><table><thead><tr><th>年利率</th><th>還款期限</th><th>每月還款金額</th><th>累計還款金額</th></tr></thead><tbody><tr><td>2.5%</td><td>30年</td><td>約1.60萬</td><td>約576萬</td></tr><tr><td>2.5%</td><td>20年</td><td>約2.15萬</td><td>約515萬</td></tr><tr><td>5.0%</td><td>20年</td><td>約2.67萬</td><td>約641萬</td></tr><tr><td>5.0%</td><td>10年</td><td>約4.30萬</td><td>約515萬</td></tr></tbody></table></div><p>假設一個家庭每月可支配所得只有5萬元，以2.5%利率、20年還款計算，約43%的所得必須用於償還債務。</p><p>這代表未來20年可能面臨：</p><ul><li>難以自由轉換工作。</li><li>難以承受失業風險。</li><li>難以累積足夠的退休資產。</li><li>難以應付突發醫療支出。</li><li>必須持續投入勞動以維持還款能力。</li><li>可能因經濟困境而接受原本不願意從事的工作。</li></ul><p><strong>債務的成本不只是利息，更是未來人生選擇權的減少。</strong></p><h2>四、為什麼金融機構還願意借錢給他們？</h2><p>這是整個問題最值得反思的地方。</p><p>銀行可能基於借款人的薪資收入、不動產擔保品、信用紀錄及其他還款來源，而願意提供貸款。</p><p>但銀行認為一筆貸款具有可回收性，不代表借款人能夠在維持合理生活品質的情況下還款。</p><div class="paper-table"><table><thead><tr><th>債權人的考量</th><th>債務人的考量</th></tr></thead><tbody><tr><td>能否收回本金與利息</td><td>        能否維持正常生活</td></tr><tr><td>是否有足夠擔保品</td><td>        是否能保住房屋與資產</td></tr><tr><td>貸款能否創造收益</td><td>        是否還有儲蓄能力</td></tr><tr><td>違約風險是否可控</td><td>        是否保有生活自由</td></tr></tbody></table></div><p>這兩者的利益並不完全一致。</p><p><strong>如果金融機構明知借款人的償債能力不足，仍為了獲取利息收入而提供超出其負擔能力的貸款，這就可能構成對經濟弱勢者的剝削。</strong></p><h2>五、利用經濟弱勢者創造金融收益的疑慮</h2><p>一個不健康的借貸循環可能如下：</p><ol><li>家庭缺乏足夠資產與收入。</li><li>為了生活需求而借款。</li><li>未來收入被本金與利息占用。</li><li>儲蓄及資本累積能力下降。</li><li>遭遇突發支出時再次借款。</li><li>債務持續限制家庭改善經濟處境的能力。</li></ol><p>在這種情況下，債權人持續取得利息收入，債務人卻難以累積自身財富。</p><p>借貸原本應該是改善資源配置的金融工具，但在不當授信的情況下，也可能成為延續貧窮的經濟機制。</p><h2>六、政府應該重新思考金融監管的目的</h2><p>我認為金融監管不應只重視銀行的資產品質與違約風險，也應重視借款人的長期生活品質。</p><p>可以考慮以下方向：</p><ul><li>加強借款人實質償債能力的審查。</li><li>限制超出合理負擔能力的消費性貸款。</li><li>將基本生活費及家庭扶養支出納入授信評估。</li><li>限制針對財務困難者的不當貸款推銷。</li><li>強化債務協商及重整機制。</li><li>定期公布不同財富階層的負債與償債壓力統計。</li></ul><p>事實上，金管會已有個人無擔保債務與收入倍數的規範，也要求金融機構評估借款人的收入來源與償債能力。值得研究的是，現行制度是否足以保障經濟弱勢者。 </p><p>當然，不能僅因一個人財富較少，就完全剝奪其取得金融服務的權利，否則也可能迫使他轉向高成本的民間借貸。</p><p><strong>應該禁止的是不負責任的過度授信，而不是低財富人口的一切借貸行為。</strong></p><h2>七、結論：金融發展不應建立在弱勢者的長期負債之上</h2><p>主計總處的統計是依家庭淨資產分組，因此高負債家庭本身就比較容易被歸入最低財富組。這些數據尚不足以證明所有貸款都不合理，也不能直接證明債權人存在剝削行為。</p><p>然而，財富最低20%的家庭平均背負405萬元債務、負債資產比率高達84%，確實是一個值得深入研究的社會經濟問題。</p><p>一個健康的金融體系，不應只追求放款金額、利息收入與銀行獲利，也應讓借款人有機會改善經濟處境、累積財富並保有生活自由。</p><p><strong>如果一套金融制度讓財富最少的人承擔過重的債務，並將他們未來數十年的勞動所得轉化為債權人的收益，那麼即使這套制度具有高度的商業效率，也未必具有良好的社會經濟效益。</strong></p></template>
+</article>
+<article class="paper-card">
+<svg aria-hidden="true" viewBox="0 0 320 170" style="background:var(--terra-soft);color:var(--il-i)" fill="currentColor">
+<g stroke="currentColor" stroke-width="2" opacity=".45"><path d="M25 9l-6 12"/><path d="M65 9l-6 12"/><path d="M105 9l-6 12"/><path d="M145 9l-6 12"/><path d="M185 9l-6 12"/><path d="M225 9l-6 12"/><path d="M265 9l-6 12"/><path d="M41 40l-6 12"/><path d="M81 40l-6 12"/><path d="M121 40l-6 12"/><path d="M161 40l-6 12"/><path d="M201 40l-6 12"/><path d="M241 40l-6 12"/><path d="M281 40l-6 12"/><path d="M25 71l-6 12"/><path d="M65 71l-6 12"/><path d="M105 71l-6 12"/><path d="M145 71l-6 12"/><path d="M185 71l-6 12"/><path d="M225 71l-6 12"/><path d="M265 71l-6 12"/><path d="M41 102l-6 12"/><path d="M81 102l-6 12"/><path d="M121 102l-6 12"/><path d="M161 102l-6 12"/><path d="M201 102l-6 12"/><path d="M241 102l-6 12"/><path d="M281 102l-6 12"/></g>
+<ellipse cx="160" cy="145" rx="98" ry="7" opacity=".17"/>
+<path d="M159 25V124a12 12 0 0 0 24 0" stroke="var(--text)" stroke-width="5" fill="none" stroke-linecap="round"/>
+<path d="M66 92Q85 30 159 30Q233 30 252 92Q226 75 198 92Q159 75 120 92Q93 75 66 92"/>
+<path d="M120 92Q126 40 159 30Q192 40 198 92Q159 75 120 92" fill="var(--gold)"/>
+<g fill="var(--gold)" stroke="var(--gold-soft)" stroke-width="2"><circle cx="112" cy="122" r="22"/><circle cx="209" cy="129" r="15"/></g>
+<text x="112" y="130" text-anchor="middle" font-size="24" fill="var(--gold-soft)">$</text></svg>
+<div class="paper-meta"><b>消費心理</b><time datetime="2026-11-23">2026.11.23</time></div>
+<h3>用恐懼發展成龐大經濟</h3><p>人們願意花多少錢買安心？從風險認知出發，分析保障需求如何改變消費與企業獲利。</p>
+<div class="paper-actions"><button type="button" aria-label="閱讀報告・用恐懼發展成龐大經濟">閱讀報告 →</button>
+<a href="https://wyc7.blogspot.com/2026/11/fear.html" target="_blank" rel="noopener noreferrer">原文 ↗</a></div>
+<template><div class="paper-links"><a href="https://wyc7.blogspot.com/2026/11/fear.html" target="_blank" rel="noopener noreferrer">Blogger 原文 ↗</a>
+<a href="https://www.youtube.com/watch?v=MHySJbIe_wo" target="_blank" rel="noopener noreferrer">觀看影片 ↗</a></div>
+<p> 恐懼與經濟發展</p><p>恐懼驅動型需求、感知風險與額外消費支出</p><p>專案：恐懼與經濟發展：安全需求、資源重配置與產業機會</p><p>初稿日期：2026年11月19日</p><p>統整更新：2026年11月22日</p><p>性質：對話整理與概念模型初稿。本文的模型是供後續研究與驗證使用的分析架構；算術案例均為假設。</p><br><br><h2>討論重點摘要</h2><p>本研究從「恐懼如何形成需求」出發，分析風險認知如何影響支付意願、消費支出、企業獲利與資源配置。</p><ul><li><p>恐懼驅動型需求：人們因感受到威脅或不確定性，而增加對保障、預防、備援與安心的需求；轉化為市場需求仍需要購買意願與支付能力。</p></li><li><p>感知風險與實際風險：安全需求同時受到實際危險、主觀判斷，以及「多少保障才算足夠」的標準影響。</p></li><li><p>企業與需求形成：在其他條件不變下，業者可能透過風險訊息提高支付意願，使安全產品的需求曲線向右移。</p></li><li><p>「沒有最安全，只有更安全」：追求更多保障，可能來自高估風險，也可能來自對剩餘風險的容忍度降低；兩者應分開分析。</p></li></ul><p>額外消費支出 ΔE＝感知風險下的消費額 Eₚ－依實際風險評估的基準消費額 Eᵣ。</p><p>廠商額外利潤＝因此增加的營收－因此增加的成本。</p><p>額外支出不直接等於廠商利潤、浪費或福祉損失。基準消費額需要估計，整體效果則需考慮實際保障、安心感、成本與被排擠的其他用途。</p><h1>一、核心觀點：恐懼如何成為需求的來源</h1><p>本筆記以「恐懼經濟」作為研究主題，聚焦其中的「恐懼驅動型需求」：人們因感受到威脅或不確定性，而增加對保障、預防、備援與安心的需求。</p><p>恐懼是需求形成的情緒來源之一。當人擔心疾病、失能、財產損失或生活中斷，就可能更重視能夠避免損失、降低風險或提供安心感的商品與服務。這類需求可以來自真實威脅，也可能受到資訊呈現與行銷影響。</p><p>「因為人們有恐懼的情緒，所以可能形成恐懼驅動型需求。」若要成為經濟學上的市場需求，還需要消費者相信商品有幫助、願意支付，而且有支付能力。恐懼本身不保證購買：消費者也可能不相信產品、負擔不起，或選擇保留現金。</p><p>本討論以馬斯洛需求層次中的「安全需求」作為切入點，但心理上的安全需要與市場需求應予區分。基本保障普及後，人們仍可能追求更高品質或更多保障；是否形成新增購買，還取決於價格、效果、收入與選擇。</p><p>需求是理解經濟活動的重要入口。我們進一步追問的是：人為什麼想買？為什麼原本覺得可有可無，後來卻覺得不能不買？經濟學也同時關注供給、制度，以及有限資源下的選擇與取捨。</p><h1>二、感知風險與實際風險</h1><p>安全需求不只取決於人們實際面對多少危險，也取決於他們相信自己面對多少危險，以及認為多少保障才算足夠。</p><br><div class="paper-table"><table><tbody><tr><td><p>比較面向</p></td><td><p>實際風險</p></td><td><p>感知風險</p></td></tr><tr><td><p>定義</p></td><td><p>依證據估計的事件機率及損失程度</p></td><td><p>個人相信事件有多可能發生、後果多嚴重</p></td></tr><tr><td><p>影響來源</p></td><td><p>實際環境、暴露程度與既有防護</p></td><td><p>資訊、經驗、注意力與情緒</p></td></tr><tr><td><p>與需求的關係</p></td><td><p>構成防護需求的客觀條件</p></td><td><p>影響購買必要性感受與支付意願</p></td></tr></tbody></table></div><br><p>因此，實際安全與感受到的安全可以分開變動。即使實際風險下降，若人們更注意尚未消除的危險，或要求更高程度的保障，額外防護需求仍可能增加。感知風險也可能低於實際風險，不能假設人永遠高估危險。</p><p>比較兩種風險時，應針對同一事件、期間與損失範圍。實際風險也需要資料估計，不能把尚未證實的判斷當作確定數值。</p><h2>「沒有最安全，只有更安全」</h2><p>這句話表達安全追求沒有明確終點，但可以透過兩種不同機制增加需求：一是高估危險，二是降低對剩餘風險的容忍度。</p><p>假設某事件的實際發生機率為1%。消費者可能誤以為是10%，因此增加保障；也可能正確認識1%的機率，卻認為連這1%都不願承受。前者改變風險判斷，後者改變可接受的風險程度。</p><p>安全標準可能從「有門鎖就夠了」，提高到需要監視器、即時通知與備援。但追求更多安全不代表無限制購買：金錢、時間、便利與自由的代價，都會影響消費者何時決定「這樣就夠了」。</p><h1>三、恐懼如何影響需求曲線與支付意願</h1><p>在其他條件不變下，如果感知風險提高，使消費者在相同價格下願意購買更多安全產品，或使更多人願意購買，便是需求曲線向右移。若只是產品降價而增加購買量，則是沿原需求曲線移動。</p><p>商品的功能可能沒有改變，但消費者對「不買可能承受的損失」評價提高，便可能提高知覺價值與最高願付價格。原本覺得昂貴的保障，可能因此變得「划算」。</p><p>商品沒有變得更有效，卻可能因為人更害怕，而變得更好賣。這是本研究關注的可能機制，實際是否發生及影響多大，仍需觀察與驗證。</p><p>恐懼的效果也有條件。消費者通常還需要相信產品能應對威脅；若認為買什麼都沒有用，恐懼反而可能帶來退縮或減少消費。安全產品需求增加，也不代表所有商品的需求同步增加。</p><h1>四、社會安穩、供給調整與業者的需求刺激動機</h1><p>我們提出的假說是：當基本安全逐漸普及，使消費者對額外保障的需求趨緩，而既有設備、人員與通路難以迅速調整時，供給者可能透過提高感知風險或安全標準，刺激需求，以維持銷售與獲利。</p><ol><li><p>某類安全問題受到控制，消費者覺得既有保障已足夠。</p></li><li><p>既有供給調整較慢，在原價格下出現產品較難銷售的壓力。</p></li><li><p>業者尋找新的風險議題，或提高消費者對既有風險的關注。</p></li><li><p>若訊息改變消費者的風險認知與購買意願，需求曲線可能向右移。</p></li><li><p>增加的訂單與收入，可能影響企業的產能、投資與資源配置。</p></li></ol><p>這是有條件的市場機制。企業也可以降價、改善效果、提高便利與可信度、轉型或退出。社會安穩也可能讓消費轉向教育、休閒等其他用途，不能直接推論整體需求下降。</p><p>另外，社會之所以安全，有時正是因為既有防護持續運作。因此，必須區分「維持目前安全所需的支出」與「追加保障的支出」，不能只因當下沒有事故，就認定既有供給多餘。</p><h2>提醒風險與放大恐懼</h2><p>提供正確資訊，可能幫助消費者認識原本忽略的危險；選擇性強調或誇大危險，也可能提高購買意願。當業者能從恐懼中獲利，就可能有動機強調有利於銷售的風險訊息，但是否誇大、是否刻意操弄，應由具體證據判斷。</p><p>業者甚至不必直接說謊，也可能透過反覆突出剩餘風險，提高消費者的注意力。風險確實存在，不代表值得付出任何價格去防範；仍需比較降低多少風險、產品是否有效，以及支出的機會成本。</p><h1>五、額外消費支出的概念公式</h1><p>本模型比較同一消費者或同一群體，在同一期間、同類安全產品上的兩種支出情境。先固定價格、收入、偏好、風險承受度及產品效果等條件，聚焦風險認知的差異。</p><p>風險認知造成的額外消費支出</p><p>＝ 感知風險下的消費額 − 依實際風險評估的基準消費額</p><p>ΔE ＝ Eₚ − Eᵣ</p><ul><li><p>ΔE：風險認知差異造成的消費支出差額。</p></li><li><p>Eₚ：消費者依目前感知風險所做的消費支出。</p></li><li><p>Eᵣ：在其他條件相同、充分了解實際風險及產品效果時，所選擇的基準消費支出。</p></li></ul><p>Eᵣ是一個需要估計的比較基準，並非由實際風險自動決定的唯一「正確金額」。即使風險相同，不同收入、偏好與風險承受度的人，仍可能選擇不同保障。實際研究可透過資訊校正前後的比較或適當實驗設計估計，不能把任意前後差異全部歸因於恐懼。</p><p>若ΔE＞0，表示相對於該基準，多花了一筆錢；若ΔE＝0，表示支出相同；若ΔE＜0，則表示支出較少。正差額不自動等於浪費、欺騙或福祉損失，還需要考慮新增保障與安心感的價值。</p><p>若只有一種商品，且價格P固定，也可寫成：ΔE＝P×（Qₚ－Qᵣ）。Qₚ與Qᵣ分別是兩種風險認知情境下的購買數量。若價格也改變，則應分別使用各情境的價格乘以數量，並區分價格與數量的影響。</p><h2>算術例子：額外支出如何轉為額外利潤</h2><p>假設消費者因風險認知差異，增加向同一家廠商購買的數量，單價不變，且增加的支出全部成為該廠商的額外營收：</p><br><div class="paper-table"><table><tbody><tr><td><p>項目</p></td><td><p>假設金額</p></td></tr><tr><td><p>基準消費支出 Eᵣ</p></td><td><p>1,000元</p></td></tr><tr><td><p>感知風險下的消費支出 Eₚ</p></td><td><p>2,000元</p></td></tr><tr><td><p>額外支出／該廠商額外營收 ΔE</p></td><td><p>1,000元</p></td></tr><tr><td><p>因此新增的生產、行銷等成本</p></td><td><p>300元</p></td></tr><tr><td><p>該廠商額外利潤</p></td><td><p>700元</p></td></tr></tbody></table></div><br><p>風險認知造成的額外利潤 ＝ 因此增加的營收 − 因此增加的成本</p><p>因此，原本提出的「感知風險消費額－實際風險消費額」，適合修正為額外消費支出的比較公式。要計算廠商額外利潤，還需扣除因此新增的生產、行銷與其他成本。生產者剩餘與利潤也不能直接混用：前者通常為收入扣除可變成本，後者還需考慮固定成本；經濟利潤並包含相關機會成本。</p><h1>六、案例：老年消費者與養生產品</h1><p>部分養生產品的行銷，可能透過喚起老年消費者對疾病、失能與死亡的恐懼，提高其支付意願，試圖使需求曲線向右移；這種需求增加，不必然伴隨產品實際健康效益的提高。</p><p>相關動機也可能包括怕疼痛、怕失去自主、怕拖累子女，以及希望維持日常活動能力。不能把所有老年人的購買都歸因於怕死，也不能把真實健康需求增加與行銷造成的認知變化混為一談。</p><p>養生食品與藥品屬於不同類別，藥品購買還涉及實際病情、處方及醫療判斷。此處用來分析購買機制，並未認定任何特定產品有效或無效。</p><h2>假設案例：同一商品，購買理由如何改變</h2><p>假設一款養生食品的售價固定為每盒1,000元，內容與效果均未改變。不同訊息可能改變消費者對購買必要性的判斷：</p><ul><li><p>日常營養：「補充日常營養。」消費者可能認為自己飲食尚可，未必需要。</p></li><li><p>健康威脅：「年紀大了，身體衰退可能比你想得快。」消費者可能開始擔心是否需要補充。</p></li><li><p>自主與家庭：「萬一失去行動能力，還會拖累家人。」消費者可能覺得這筆錢不值得省。</p></li></ul><p>這些是假設的行銷情境，不是實際效果證據。其可能作用，是提高「不購買的預期代價」，讓同一商品顯得更值得購買。業者也可能把購買塑造成負責任的預防，讓消費者認為不購買是在冒險；訊息是否正確、產品是否能降低相關風險，仍需另行評估。</p><h1>七、延伸：消費者剩餘與資源重配置</h1><p>對購買一單位商品的簡化例子，消費者剩餘＝最高願付價格－實際支付價格。若恐懼提高最高願付價格，原價下的商品可能顯得更划算；在競爭與替代品等條件允許時，企業也可能提高售價，取得部分增加的支付意願。</p><p>例如，最高願付價格由1,200元提高至2,500元，售價維持1,000元時，依當下支付意願計算的消費者剩餘由200元增加至1,500元；若售價再提高到2,000元，剩餘為500元。這組價格變化例子，與前一節固定價格的支出案例分開分析。</p><p>支付意願與計算上的消費者剩餘提高，仍不足以證明實際福祉改善。需要考慮資訊是否正確、產品效果、安心感，以及被排擠的其他用途。</p><p>若家庭總支出固定為每月30,000元，安全相關支出由2,000元增加到6,000元，其他消費就須減少4,000元。這首先是支出與資源的重新配置，不能單憑某產業收入增加就認定整體經濟受益。若新增防護減少事故、損失或停工，則可能保住生活與生產能力；效果有限時，也可能排擠更有價值的用途。</p><h1>八、研究命題</h1><p>恐懼是形成需求的情緒來源之一。人們對威脅的感受，配合對產品效果的信念、支付意願與支付能力，可能轉化為對保障、預防、備援與安心的市場需求。</p><p>當基本安全逐漸普及，部分業者可能透過揭露、強調或誇大風險，提高消費者的感知風險，或改變其對「足夠安全」的標準，進而增加需求與支付意願。這些增加的支出可形成營收與投資機會，其對社會的淨效果則取決於實際保障、安心感、投入成本與機會成本。</p><p>本研究要追蹤的核心關係是：恐懼與風險認知，如何影響需求與支出，並進一步改變企業獲利、資源配置與產業發展。</p><br></template>
+</article>
+<article class="paper-card">
+<svg aria-hidden="true" viewBox="0 0 320 170" style="background:var(--slate-soft);color:var(--slate)" fill="currentColor">
+<circle cx="159" cy="94" r="73" opacity=".18"/>
+<g fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="159" cy="94" r="73"/><ellipse cx="159" cy="94" rx="39" ry="73"/><path d="M86 94H232M159 21V165M97 55Q159 77 221 55M0 130Q100 113 165 127T320 120"/></g>
+<path d="M0 139Q70 118 163 139T320 133V170H0" opacity=".55"/>
+<path d="M44 104H83V89H98V104H209L186 134H70Z"/>
+<path d="M105 86h31v15h-31M139 86h31v15h-31M105 68h31v15h-31" fill="var(--gold)"/>
+<path d="M77 66Q166 -18 264 71" stroke="var(--terra)" stroke-width="2" stroke-dasharray="5 4" fill="none"/>
+<g fill="var(--terra)"><circle cx="77" cy="66" r="5"/><circle cx="264" cy="71" r="5"/></g></svg>
+<div class="paper-meta"><b>地緣政治</b><time datetime="2026-11-23">2026.11.23</time></div>
+<h3>意外的地緣政治極大利益</h3><p>台灣如何在美中之間發展產業？從貿易與供應鏈的相互依賴，探討經濟實力如何影響國際關係。</p>
+<div class="paper-actions"><button type="button" aria-label="閱讀報告・意外的地緣政治極大利益">閱讀報告 →</button>
+<a href="https://wyc7.blogspot.com/2026/11/blog-post.html" target="_blank" rel="noopener noreferrer">原文 ↗</a></div>
+<template><div class="paper-links"><a href="https://wyc7.blogspot.com/2026/11/blog-post.html" target="_blank" rel="noopener noreferrer">Blogger 原文 ↗</a>
+<a href="https://www.youtube.com/watch?v=KKanegxjJ9A" target="_blank" rel="noopener noreferrer">觀看影片 ↗</a></div>
+<h1>台灣地緣政治經濟學研究報告</h1><h2>地緣政治：從生存風險到戰略資產</h2><p>副標題：台灣經濟奇蹟、美中台三方相互依賴，以及經濟實力對地緣政治的反向影響</p><p>研究性質：經濟與地緣政治研究初稿（第一版）<br>日期：2026年11月13日</p><hr><h2>摘要</h2><p>傳統經濟學與國際政治分析，通常將地緣政治衝突視為經濟發展的負面因素。戰爭威脅、政治不確定性、資本外流與國際貿易限制，都可能提高企業營運成本並降低投資意願。</p><p>然而，台灣過去數十年的經濟發展，呈現出一個值得深入研究的特殊現象：</p><p>地緣政治不只是經濟發展的風險，也可能成為促進經濟成長、創造國際合作機會，以及累積戰略影響力的重要資產。</p><p>本研究提出四項核心論點：</p><ol><li><p>地緣政治具有風險與資產的雙重性質。</p></li><li><p>長期生存壓力可能促使台灣採取破釜沉舟式的經濟發展策略。</p></li><li><p>台灣從主要承受美中兩大國影響的經濟體，逐步轉變為能反向影響兩國利益計算的重要參與者。</p></li><li><p>地緣政治環境與台灣自身產業競爭力相互作用，創造龐大的經濟及戰略利益。</p></li></ol><p>本研究認為，台灣的經濟發展與地緣政治並非兩條獨立的歷史軌跡，而是長期交互影響、相互塑造的過程。</p><hr><h2>第一章：地緣政治不只是風險，也是一種資產</h2><h3>1.1 傳統地緣政治風險觀點</h3><p>一般而言，地緣政治風險會產生以下經濟成本：</p><ul><li><p>提高國際資本的風險溢價。</p></li><li><p>增加企業長期投資的不確定性。</p></li><li><p>增加國防、能源與供應鏈安全成本。</p></li><li><p>限制市場整合及國際經濟合作。</p></li></ul><p>台灣長期面對中國的軍事及政治壓力，理論上應承受較高的地緣政治風險。</p><p>然而，台灣仍成功發展成具有全球重要性的高科技經濟體。</p><p>這個結果說明，地緣政治風險並不必然阻止經濟成長。</p><h3>1.2 地緣政治資產的概念</h3><p>本研究提出「地緣政治資產」作為分析概念。</p><p>地緣政治資產，是指一個經濟體因地理位置、國際戰略關係、關鍵產業及國際相互依賴，而取得的額外經濟機會、合作籌碼與影響力。</p><p>對台灣而言，其戰略資產包括：</p><ul><li><p>位於東亞重要海上交通與安全戰略區域。</p></li><li><p>擁有全球高度重視的半導體製造能力。</p></li><li><p>與美國高科技產業形成深度合作關係。</p></li><li><p>在美中科技競爭中具有難以立即替代的產業地位。</p></li></ul><p>因此，台灣面對的不是單純的地緣政治成本，而是成本與利益同時存在的特殊經濟結構。</p><p>值得注意的是，地緣政治風險本身並不必然創造資產；真正的資產來自台灣能否將特殊地位轉化為可持續的產業競爭力與國際合作能力。</p><hr><h2>第二章：地緣政治壓力與台灣經濟起飛</h2><h3>2.1 沒有退路的生存壓力</h3><p>1949年以後，台灣面臨長期的政治、軍事與外交不確定性。</p><p>對當時的台灣而言，經濟發展不只是提高人民生活水準的問題，也與政府財政能力、國防資源、社會穩定及國際生存能力密切相關。</p><p>本研究提出一項歷史解釋假說：</p><p>地緣政治壓力提高了經濟發展的迫切性，使台灣更有動機投入工業化、出口產業與技術升級。</p><p>這可視為一種「破釜沉舟式經濟發展」的現象。</p><p>當外部安全環境充滿不確定性，經濟實力便可能成為維持自身生存的重要條件。</p><h3>2.2 美國戰略支持與早期經濟發展</h3><p>冷戰時期，美國出於東亞戰略考量，對台灣提供重要經濟與軍事支持。</p><p>根據經濟史研究，1950年代至1965年，美國對台灣的經濟援助累計約15億美元。</p><p>這些援助對早期台灣的經濟穩定、基礎建設與產業發展提供了重要資源。</p><p>因此，地緣政治競爭雖然帶來軍事風險，也讓台灣取得特殊的外部經濟支持。</p><h3>2.3 從工業化到高科技產業</h3><p>1970年代以後，台灣面對外交變化與產業升級需求，開始強化科技產業發展。</p><p>重要歷史節點包括：</p><ul><li><p>1973年成立工業技術研究院。</p></li><li><p>1976年與美國RCA簽訂積體電路技術移轉合約。</p></li><li><p>1980年成立聯華電子。</p></li><li><p>1987年成立台灣積體電路製造公司。</p></li></ul><p>這些發展並非完全由地緣政治決定，也包含政府產業政策、人才培育、企業創新與國際市場需求。</p><p>然而，國際生存壓力可能是促進台灣重視產業自主與經濟競爭力的長期背景因素。</p><p>本研究的重點不是主張地緣政治必然帶來經濟奇蹟，而是探討生存壓力如何改變一個社會對經濟發展的重視程度。</p><hr><h2>第三章：從被動承受影響到主動影響國際局勢</h2><h3>3.1 過去：受到大國戰略影響的台灣</h3><p>台灣在戰後長期受到美國與中國政策變化的影響。</p><p>美國的對台政策隨國際戰略需求調整；中國則持續將台灣問題納入其政治及國家戰略目標。</p><p>在這種環境下，台灣的外交、安全與經濟發展空間受到相當程度的外部限制。</p><p>台灣並非完全沒有自主性，但其國際地位經常受到大國關係變動的影響。</p><h3>3.2 現在：國際經濟不能忽略台灣</h3><p>隨著台灣半導體產業的崛起，情況出現重大改變。</p><p>台積電成為全球先進晶片製造的核心企業，與美國晶片設計公司及國際科技產業形成高度相互依賴的關係。</p><p>根據台積電2025年度財務資料，來自北美客戶的營收占比約75%（依客戶總部所在地分類）。</p><p>這代表台灣的產業能力已經深度融入美國科技經濟體系。</p><p>美國如果制定半導體政策，必須考慮台灣企業的產能、技術與投資；中國若評估台海衝突，也必須面對半導體供應中斷可能產生的經濟成本。</p><p>台灣因此取得了反向影響大國政策利益計算的能力。</p><h3>3.3 美中台三方的相互依賴</h3><p>本研究認為，台灣不應僅被理解為美中兩國競爭中的被動對象。</p><p>三方之間已形成複雜的相互依賴關係：</p><p>美國需要台灣： 先進半導體製造、科技供應鏈合作及印太經濟安全。</p><p>中國需要台灣： 特定產業技術、經濟往來及供應鏈合作，同時持續追求其對台政治目標。</p><p>台灣需要美中： 美國的技術、市場、資本與安全合作，以及中國市場和既有產業供應鏈所提供的部分經濟機會。</p><p>這種關係可稱為「不對稱的三方戰略相互依賴」。</p><p>三方的實力並不對等，台灣也無法單方面控制所有國際局勢。</p><p>然而，台灣已具備在特定關鍵產業與政策領域影響美中利益選擇的能力。</p><p>從被動承受影響，到取得主動影響他國利益計算的能力，是台灣經濟發展的重要戰略成果。</p><hr><h2>第四章：地緣政治帶來的龐大經濟利益</h2><p>地緣政治產生的經濟效益，不應只計算直接補助或貿易收入，也應納入國際合作、產業競爭地位以及戰略重要性所形成的間接利益。</p><h3>4.1 國際戰略合作的利益</h3><p>冷戰時期，美國提供台灣的援助是具體案例。</p><p>進入科技競爭時代後，台灣又因半導體產業的重要性，成為國際科技合作的關鍵夥伴。</p><p>不同歷史階段的利益形式雖然不同，但都反映了國際戰略關係可能創造經濟發展機會。</p><h3>4.2 產業競爭帶來的利益</h3><p>當美中科技競爭升高，全球企業開始重視供應鏈安全與技術來源。</p><p>台灣擁有成熟的半導體產業聚落與國際客戶關係，因此具備承接部分高科技需求的條件。</p><p>2025年台灣商品出口成長34.9%，主要受到AI運算需求及相關電子產品出口帶動。</p><p>但必須區分：AI需求成長與台灣企業本身的技術競爭力，是直接的商業成長動力；地緣政治則可能透過供應鏈重新布局、客戶選擇與政策合作，進一步改變利益的分配。</p><h3>4.3 國際議價能力的提升</h3><p>當某項技術或產品難以被替代，其生產者便可能取得較強的商業議價能力。</p><p>如果這項產品同時涉及國家安全，這種商業價值又可能轉化為戰略影響力。</p><p>台灣的先進半導體製造能力，正具有這樣的雙重特性。</p><h3>4.4 經濟利益與安全利益的相互作用</h3><p>台灣的經濟實力越強，全球供應鏈對台灣的依賴可能越深。</p><p>這使其他經濟體在評估台海政策時，必須納入供應鏈中斷所造成的經濟損失。</p><p>因此，經濟發展可能產生額外的戰略效益。</p><p>不過，這並不代表經濟相互依賴能完全避免衝突，也不能把所有出口收入或企業利潤都歸因於地緣政治。</p><hr><h2>第五章：地緣政治與經濟發展的正向循環假說</h2><p>本研究提出以下概念模型：</p><p>地緣政治壓力</p><p>↓</p><p>生存需求與經濟發展的迫切性提高</p><p>↓</p><p>產業政策、人才培育、技術投資與企業創新</p><p>↓</p><p>形成具有國際競爭力的經濟體系</p><p>↓</p><p>全球市場與主要國家對台灣產業的依賴增加</p><p>↓</p><p>台灣取得更多經濟合作機會與戰略影響力</p><p>↓</p><p>經濟實力反過來影響國際政治的利益計算</p><p>這個模型呈現一個可能的正向循環。</p><p>台灣最初因地緣政治環境而面臨生存壓力，之後透過經濟發展建立國際競爭優勢，最終讓經濟實力成為影響地緣政治的重要力量。</p><p>不過，此循環並非必然成立。若戰爭風險、國際制裁或供應鏈中斷成本超過合作利益，正向循環也可能受到破壞。</p><hr><h2>第六章：研究結論</h2><p>台灣經濟發展史呈現出一個值得關注的特殊現象：</p><p>地緣政治風險原本可能阻礙經濟成長，卻也可能透過生存壓力、國際援助、產業政策及戰略合作，成為促進特定經濟活動的間接因素。</p><p>台灣長期面對外部政治與軍事壓力，但仍透過持續產業升級，建立具有全球影響力的高科技經濟體系。</p><p>這使台灣的角色逐漸發生變化。</p><p>過去，台灣的經濟與安全主要受到美中關係的影響；如今，台灣的重要產業能力也成為美中政策制定時必須考慮的因素。</p><p>這不代表台灣已經能主導美中關係，更不代表其地緣政治風險已經消失。</p><p>但它說明：</p><p>經濟發展不只是國際政治的結果，也可能反過來成為影響國際政治的重要力量。</p><p>台灣的特殊性，正在於它成功將部分生存壓力轉化為產業競爭力，再將產業競爭力轉化為戰略重要性。</p><p>這可能是台灣經濟奇蹟中，尚有待更深入研究的一項重要歷史意義。</p><h3>核心研究命題</h3><p>「台灣的地緣政治風險是一種成本，但台灣在地緣政治中的重要性，也是一種資產。」</p><p>「地緣政治的壓力，可能促使台灣發展強大的經濟體系；而強大的經濟體系，又反過來提高台灣在地緣政治中的影響力。」</p><hr><h2>主要參考資料</h2><ol><li><p>Nick Cullather, Fuel for the Good Dragon: The United States and Industrial Policy in Taiwan, 1950–1965, Diplomatic History, 1996.</p></li><li><p>工業技術研究院，〈向RCA取經，發展臺灣積體電路〉及〈從0到1發展半導體〉。</p></li><li><p>台積電，2025年度財務報告及 Form 20-F。</p></li><li><p>美國國會研究處，U.S.-Taiwan Trade and Economic Relations, 2026。</p></li><li><p>CSIS, Silicon Island: Assessing Taiwan’s Importance to U.S. Economic Growth and Security, 2025。</p></li><li><p>Council on Foreign Relations, U.S.-Taiwan Relations in a New Era, 2023。</p></li></ol><p>本報告為第一版研究初稿，採歷史制度分析與地緣經濟學觀點。核心論點為研究假說，並非已完成實證檢驗的因果結論。</p><br></template>
+</article>
+</div>
+<p id="paperEmpty" hidden>找不到符合的報告，請試試其他關鍵字，或前往 Blogger 查詢。</p>
+<dialog id="paperReader" aria-labelledby="paperLabel">
+<div class="paper-bar"><b id="paperLabel"></b><form method="dialog"><button autofocus>關閉 ✕</button></form></div>
+<div id="paperText" tabindex="0"></div>
+</dialog>
+</section>
+<section class="view" id="view-photos">
+<div class="ph-hero-card">
+<div class="ph-hero-info">
+<div class="eyebrow">GALLERY · 珍惜回憶與生活影像</div>
+<h2>照片分享</h2>
+<p>珍藏旅途風景、生活點滴與教會義工服務的美好時刻。點擊下方相簿卡片即可開啟完整相簿。</p>
+<div class="plan-tags">
+<span class="plan-tag">Google Photos 相簿</span>
+</div>
+</div>
+<div class="ph-hero-media">
+<img src="photo-hero.jpg" alt="阿揚照片分享主視覺">
+</div>
+</div>
+<hr class="yt-divider">
+<div class="ph-grid" id="phAlbumGrid"></div>
+</section>
+<section class="view" id="view-youtube">
+<div class="yt-hero-card">
+<div class="yt-hero-info">
+<div class="eyebrow">VIDEO CHANNEL · @WYC725</div>
+<h2>影片分享</h2>
+<p>分享阿揚的 AI 工具實作、生活紀錄與日常觀察。點選影片即可觀看，也歡迎訂閱 YouTube 頻道一起交流！</p>
+<div class="yt-actions">
+<a class="pill-btn primary yt-link-btn" href="https://www.youtube.com/@wyc725" target="_blank" rel="noopener">
+<svg class="ico" viewBox="0 0 24 24"><path d="M3 8a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3zM10 9.5l5 2.5-5 2.5z"/></svg>
+<span>訂閱 @wyc725 頻道</span>
+</a>
+<span class="plan-tag">精選影音</span>
+</div>
+</div>
+<div class="yt-frame" id="ytFeatured"></div>
+</div>
+<hr class="yt-divider">
+<div class="yt-grid" id="ytMiniGrid"></div>
+</section>
+<section class="view" id="view-games">
+<div class="heading-row">
+<div>
+<div class="eyebrow">MINI GAMES · 益智小遊戲</div>
+<h1>網頁小遊戲</h1>
+</div>
+<span class="meta-date">林間記憶方塊 · 專注力挑戰</span>
+</div>
+<div class="gm-shell">
+<div class="gm-card">
+<div class="gm-card-head">
+<div>
+<div class="eyebrow">MEMORY TILES</div>
+<h2>記憶方塊</h2>
+</div>
+<button type="button" id="gmSoundToggle" class="gm-sound-btn" title="切換音效">
+<span id="gmSoundIcon">🔊</span>
+<span id="gmSoundText">音效開</span>
+</button>
+</div>
+<div id="gmStatus" class="gm-status" role="status">點擊「開始遊戲」挑戰記憶力！</div>
+<div class="gm-grid" id="gmGrid" role="group" aria-label="記憶方塊 3x3 遊戲盤">
+<button type="button" class="gm-tile" data-index="0" aria-label="方塊 1">1</button>
+<button type="button" class="gm-tile" data-index="1" aria-label="方塊 2">2</button>
+<button type="button" class="gm-tile" data-index="2" aria-label="方塊 3">3</button>
+<button type="button" class="gm-tile" data-index="3" aria-label="方塊 4">4</button>
+<button type="button" class="gm-tile" data-index="4" aria-label="方塊 5">5</button>
+<button type="button" class="gm-tile" data-index="5" aria-label="方塊 6">6</button>
+<button type="button" class="gm-tile" data-index="6" aria-label="方塊 7">7</button>
+<button type="button" class="gm-tile" data-index="7" aria-label="方塊 8">8</button>
+<button type="button" class="gm-tile" data-index="8" aria-label="方塊 9">9</button>
+</div>
+<button type="button" id="gmStartBtn" class="gm-start-btn">開始遊戲</button>
+</div>
+<div class="gm-side">
+<div class="gm-stats">
+<div class="gm-stat-card">
+<span class="gm-stat-label">目前關卡</span>
+<span id="gmLevelDisplay" class="gm-stat-val">1</span>
+</div>
+<div class="gm-stat-card">
+<span class="gm-stat-label">最高紀錄</span>
+<span id="gmHighscoreDisplay" class="gm-stat-val">0</span>
+</div>
+</div>
+<div class="gm-guide">
+<div class="eyebrow">HOW TO PLAY</div>
+<h3>玩法說明</h3>
+<ul>
+<li>每關會多亮起 1 個方塊，並伴隨 9 個不同音階提示。</li>
+<li>等演示結束後，依序點擊方塊（桌機也可用數字鍵 <b>1–9</b>）。</li>
+<li>關卡越高速度越快，最高紀錄會自動保存於此瀏覽器。</li>
+</ul>
+</div>
+</div>
+</div>
+</section>
+<section class="view" id="view-guestbook">
+<div class="heading-row">
+<div>
+<div class="eyebrow">GUESTBOOK · 訪客互動留言板</div>
+<h1>留言區</h1>
+</div>
+<span class="meta-date" id="gbConnBadge">Cloudflare D1 留言板</span>
+</div>
+<div class="gb-layout">
+<form class="gb-compose-card" id="gbForm">
+<div class="eyebrow">LEAVE A NOTE</div>
+<h2 class="gb-card-title">寫下留言</h2>
+<p class="gb-card-sub">歡迎分享讀經感動、理財試算心得，或給阿揚世界的建議！</p>
+<div class="gb-field">
+<label for="gbAuthor">
+<span>你的稱呼</span>
+<span class="gb-opt">選填（預設顯示為訪客）</span>
+</label>
+<input class="gb-input" id="gbAuthor" type="text" maxlength="32" placeholder="例如：小陳、路過朋友…">
+</div>
+<div class="gb-field">
+<label><span>留言主題</span></label>
+<div class="gb-topic-picks" id="gbTopicPicks" role="group" aria-label="選擇留言主題">
+<button type="button" class="gb-topic-btn" data-topic="一般交流" aria-pressed="true">一般交流</button>
+<button type="button" class="gb-topic-btn" data-topic="讀經心得" aria-pressed="false">讀經心得</button>
+<button type="button" class="gb-topic-btn" data-topic="理財與試算" aria-pressed="false">理財與試算</button>
+<button type="button" class="gb-topic-btn" data-topic="網站建議" aria-pressed="false">網站建議</button>
+</div>
+</div>
+<div class="gb-field">
+<label for="gbContent">
+<span>留言內容</span>
+<span class="gb-opt">Ctrl + Enter 快速送出</span>
+</label>
+<textarea class="gb-textarea" id="gbContent" maxlength="1000" required placeholder="想說的話…（上限 1000 字）"></textarea>
+</div>
+<div class="ts-box" id="gbTurnstile"></div>
+<div class="gb-compose-foot">
+<span class="gb-char-count" id="gbCharCount">0 / 1000</span>
+<button type="submit" class="pill-btn primary" id="gbSubmitBtn">
+<svg class="ico" viewBox="0 0 24 24"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg>
+<span>送出留言</span>
+</button>
+</div>
+<p class="gb-err" id="gbErr" role="alert"></p>
+</form>
+<div class="gb-feed-card">
+<div class="gb-feed-head">
+<div class="gb-filters" id="gbFilterBar" role="group" aria-label="篩選留言主題">
+<button type="button" class="gb-topic-btn" data-filter="" aria-pressed="true">全部</button>
+<button type="button" class="gb-topic-btn" data-filter="一般交流" aria-pressed="false">一般交流</button>
+<button type="button" class="gb-topic-btn" data-filter="讀經心得" aria-pressed="false">讀經心得</button>
+<button type="button" class="gb-topic-btn" data-filter="理財與試算" aria-pressed="false">理財與試算</button>
+<button type="button" class="gb-topic-btn" data-filter="網站建議" aria-pressed="false">網站建議</button>
+</div>
+<button type="button" class="pill-btn" id="gbRefreshBtn" title="重新載入最新留言">
+<svg class="ico" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.6-6.4M21 3v6h-6"/></svg>
+<span>重新整理</span>
+</button>
+</div>
+<div class="gb-list" id="gbList" aria-live="polite">
+<div class="gb-empty">載入留言中…</div>
+</div>
+<div class="gb-more-wrap" id="gbMoreWrap" hidden>
+<button type="button" class="pill-btn" id="gbMoreBtn">載入更多留言</button>
+</div>
+</div>
+</div>
+</section>
+<!-- VIEW: 唬爛王遊戲 -->
+<section class="view" id="view-bcard" aria-labelledby="bcard-title">
+  <article class="ball-intro">
+    <header>
+      <div>
+        <div class="eyebrow">遊戲介紹</div>
+        <h1 id="bcard-title">唬爛王遊戲</h1>
+        <h2>「我是國王！」你敢跟喊嗎？</h2>
+        <p>明明記得自己拿到國王，隔壁的狐狸卻剛剛動過你的牌。牠真的換走了國王，還是只想讓你懷疑自己？</p>
+        <p class="ball-note">這是我用 Codex 學習 Vibe Coding 時製作的練習作品，僅供學習與交流，無商業用途。遊戲玩法取材自桌遊《化裝舞會》，原作的規則與設計權利歸原發行商及相關權利人所有。</p>
+      </div>
+      <img src="assets/bcard.png" width="666" height="580" alt="戴著王冠的獅子、華服白貓與小丑狐狸三張角色牌">
+    </header>
+    <h2>怎麼玩？</h2>
+    <p>每人帶著 6 枚金幣入場。先記住桌上的角色牌，蓋牌後，開場的前四次行動都要盲換。接著，輪到你時，從以下三種行動選一種。</p>
+    <ol>
+      <li><h3>盲換</h3>拿起自己和另一張蓋著的牌，不看牌面，偷偷決定要交換，還是原樣放回。</li>
+      <li><h3>查看自己的牌</h3>偷偷看一眼自己的身分。看完就結束這回合，得等下次才有機會宣布。</li>
+      <li><h3>宣布身分</h3>喊出你想使用的角色。即使手上沒有那張牌，只要沒人跟喊，就能直接發動能力。</li>
+    </ol>
+    <h2>兩個人都說自己是國王，誰拿錢？</h2>
+    <p>有人跟喊時，所有喊出同一身分的人一起亮牌。假設你喊國王，狐狸也跟喊，結果只有狐狸翻出國王，牠就能領 2 枚金幣，你則要繳 1 枚給法院。若兩人都猜錯，就各罰 1 枚，誰也領不到錢。</p>
+    <h2>怎麼獲勝？</h2>
+    <p>率先集滿 <strong>13 枚金幣</strong>就贏了。若有人破產，則由金幣最多的人獲勝。還有一條捷徑，當你有至少 10 枚金幣，成功發動「騙徒」的能力就能直接獲勝。</p>
+    <footer><a href="https://yafunling.github.io/bcard-play/" target="_blank" rel="noopener noreferrer">前往唬爛王遊戲 <span aria-hidden="true">↗</span></a></footer>
+  </article>
+</section>
+<!-- VIEW: YTS API (映格 CINEPICK) -->
+<section class="view" id="view-yts-api">
+  <div class="yts-head-bar">
+    <div class="yts-head-title">
+      <div class="eyebrow">YTS API · 映格 CINEPICK</div>
+      <h2>探索電影</h2>
+    </div>
+
+    <div class="yts-tabs" role="tablist" aria-label="電影瀏覽模式">
+      <button type="button" class="yts-tab active" id="ytsDiscover" role="tab" aria-selected="true">探索電影</button>
+      <button type="button" class="yts-tab" id="ytsLibrary" role="tab" aria-selected="false">
+        <span>我的收藏</span>
+        <span class="yts-count" id="ytsSavedCount">0</span>
+      </button>
+    </div>
+
+    <form class="yts-search" id="ytsSearchForm">
+      <button type="submit" aria-label="搜尋電影">
+        <svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      </button>
+      <input id="ytsSearchInput" type="search" placeholder="搜尋電影名稱、IMDb 編號…" aria-label="搜尋電影">
+    </form>
+  </div>
+
+  <div id="ytsDiscoverArea">
+  <div class="yts-toolbar">
+    <h3 id="ytsHeading">熱門電影</h3>
+    <div class="yts-filters" id="ytsFilters">
+      <select class="yts-select" id="ytsGenre" aria-label="電影類型">
+        <option value="">全部類型</option>
+      </select>
+      <select class="yts-select" id="ytsSort" aria-label="排序">
+        <option value="download_count">熱門優先</option>
+        <option value="date_added">最新上架</option>
+        <option value="rating">評分最高</option>
+        <option value="year">年份最新</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="yts-grid" id="ytsGrid"></div>
+  <div class="yts-status" role="status" id="ytsStatus"></div>
+  <div class="yts-more-wrap">
+    <button type="button" class="pill-btn" id="ytsMore" hidden>載入更多</button>
+  </div>
+  </div>
+  <div class="yts-fav-section" id="ytsFavSection" hidden>
+    <div class="yts-fav-card">
+      <div class="yts-fav-head">
+        <div>
+          <div class="eyebrow">MY COLLECTION · 雲端電影收藏</div>
+          <h3>我的收藏清單</h3>
+          <p class="yts-fav-meta" id="ytsFavMeta">登入後即可檢視與管理您收藏的電影</p>
+        </div>
+        <div class="yts-fav-head-actions">
+          <button type="button" class="pill-btn" id="ytsFavRefreshBtn" hidden>
+            <svg class="ico" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.6-6.4M21 3v6h-6"/></svg>
+            <span>重新整理</span>
+          </button>
+          <button type="button" class="pill-btn" id="ytsFavBackBtn">返回探索電影</button>
+        </div>
+      </div>
+      <div id="ytsFavBody" aria-live="polite"></div>
+    </div>
+  </div>
+  <p class="yts-credit">電影資料來自 YTS API（登入後收藏清單將同步儲存於 Cloudflare D1 資料庫）</p>
+</section>
+<!-- VIEW 8: 管理後台（僅 Admin 角色可見） -->
+<section class="view" id="view-admin">
+<div class="heading-row">
+<div>
+<div class="eyebrow">ADMIN CONSOLE · 系統管理後台</div>
+<h1>管理後台</h1>
+</div>
+<div class="heading-right">
+<button type="button" class="pill-btn" id="adminRefreshBtn">
+<svg class="ico" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.6-6.4M21 3v6h-6"/></svg>
+<span>重新整理</span>
+</button>
+</div>
+</div>
+<div class="admin-stats">
+<div class="admin-stat-card">
+<span class="admin-stat-label">註冊帳號總數</span>
+<span class="admin-stat-val" id="admStatUsers">-</span>
+</div>
+<div class="admin-stat-card">
+<span class="admin-stat-label">管理員人數</span>
+<span class="admin-stat-val" id="admStatAdmins">-</span>
+</div>
+<div class="admin-stat-card">
+<span class="admin-stat-label">留言總數</span>
+<span class="admin-stat-val" id="admStatMsgs">-</span>
+</div>
+<div class="admin-stat-card">
+<span class="admin-stat-label">有效登入工作階段</span>
+<span class="admin-stat-val" id="admStatSessions">-</span>
+</div>
+<div class="admin-stat-card">
+<span class="admin-stat-label">啟用經文數</span>
+<span class="admin-stat-val" id="admStatVerses">-</span>
+</div>
+</div>
+<div class="admin-tabs" role="tablist" aria-label="管理後台分頁">
+<button type="button" class="admin-tab-btn" id="admTabUsers" role="tab" aria-selected="true">帳號管理</button>
+<button type="button" class="admin-tab-btn" id="admTabMsgs" role="tab" aria-selected="false">留言管理</button>
+<button type="button" class="admin-tab-btn" id="admTabVerses" role="tab" aria-selected="false">經文管理</button>
+</div>
+<div id="admPanelUsers">
+<div class="admin-card">
+<div class="eyebrow">CREATE ACCOUNT</div>
+<h2 class="gb-card-title">新增帳號</h2>
+<form id="admCreateUserForm">
+<div class="admin-form-grid">
+<div class="form-field">
+<label for="admNewUser">帳號 (username)</label>
+<input class="form-input" id="admNewUser" type="text" required minlength="2" maxlength="32" placeholder="例如：guest01">
+</div>
+<div class="form-field">
+<label for="admNewPass">密碼（至少 6 碼）</label>
+<input class="form-input" id="admNewPass" type="password" required minlength="6" maxlength="128" placeholder="請輸入初始密碼">
+</div>
+<div class="form-field">
+<label for="admNewRole">角色權限</label>
+<select class="form-select" id="admNewRole">
+<option value="member">member（一般會員）</option>
+<option value="admin">admin（管理員）</option>
+</select>
+</div>
+<div class="form-field">
+<label for="admNewAccId">帳號編號 (account_id)</label>
+<input class="form-input" id="admNewAccId" type="text" maxlength="64" placeholder="選填，例如：MEM-002">
+</div>
+<div class="form-field admin-span-2">
+<label for="admNewNote">備註 (note)</label>
+<input class="form-input" id="admNewNote" type="text" maxlength="200" placeholder="選填備註">
+</div>
+</div>
+<p class="gb-err" id="admCreateErr" role="alert"></p>
+<div class="dlg-actions" style="margin-top:8px;">
+<button type="submit" class="pill-btn primary" id="admCreateSubmitBtn">新增帳號</button>
+</div>
+</form>
+</div>
+<div class="admin-card">
+<div class="eyebrow">USERS DIRECTORY</div>
+<h2 class="gb-card-title">資料庫帳號列表（users）</h2>
+<div class="admin-table-wrap">
+<table class="admin-table">
+<thead>
+<tr>
+<th>ID</th>
+<th>帳號</th>
+<th>角色</th>
+<th>帳號編號</th>
+<th>備註</th>
+<th>更新時間</th>
+<th>操作</th>
+</tr>
+</thead>
+<tbody id="admUsersBody">
+<tr><td colspan="7" style="text-align:center;color:var(--text-muted);">載入中…</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div id="admPanelMsgs" hidden>
+<div class="admin-card">
+<div class="eyebrow">GUESTBOOK MODERATION</div>
+<h2 class="gb-card-title">留言列表管理（最近 100 則）</h2>
+<div class="admin-table-wrap">
+<table class="admin-table">
+<thead>
+<tr>
+<th>ID</th>
+<th>作者</th>
+<th>主題</th>
+<th>內容摘要</th>
+<th>時間</th>
+<th>操作</th>
+</tr>
+</thead>
+<tbody id="admMsgsBody">
+<tr><td colspan="6" style="text-align:center;color:var(--text-muted);">載入中…</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div id="admPanelVerses" hidden>
+<div class="admin-card">
+<div class="eyebrow">CREATE VERSE</div>
+<h2 class="gb-card-title">新增每日經文</h2>
+<form id="admCreateVerseForm">
+<div class="admin-form-grid">
+<div class="form-field">
+<label for="admNewVerseRef">經文出處 (ref)</label>
+<input class="form-input" id="admNewVerseRef" type="text" required minlength="2" maxlength="64" placeholder="例如：詩篇 23:1">
+</div>
+<div class="form-field">
+<label for="admNewVerseCat">經文分類</label>
+<select class="form-select" id="admNewVerseCat">
+<option value="平安安慰">平安安慰</option>
+<option value="力量信心">力量信心</option>
+<option value="愛與喜樂">愛與喜樂</option>
+<option value="智慧引導">智慧引導</option>
+<option value="感恩讚美">感恩讚美</option>
+<option value="禱告交託">禱告交託</option>
+</select>
+</div>
+<div class="form-field">
+<label for="admNewVersePinned">指定顯示日期（選填）</label>
+<input class="form-input" id="admNewVersePinned" type="text" maxlength="10" placeholder="YYYY-MM-DD 或 MM-DD（如 12-25）">
+</div>
+<div class="form-field">
+<label for="admNewVerseEnabled">顯示狀態</label>
+<select class="form-select" id="admNewVerseEnabled">
+<option value="1">啟用（加入輪播）</option>
+<option value="0">停用（暫不顯示）</option>
+</select>
+</div>
+<div class="form-field admin-span-2">
+<label for="admNewVerseText">經文內容</label>
+<textarea class="gb-textarea" id="admNewVerseText" style="min-height:84px;" required minlength="2" maxlength="500" placeholder="請輸入經文內容…"></textarea>
+</div>
+</div>
+<p class="gb-err" id="admCreateVerseErr" role="alert"></p>
+<div class="dlg-actions" style="margin-top:8px;">
+<button type="submit" class="pill-btn primary" id="admCreateVerseBtn">新增經文</button>
+</div>
+</form>
+</div>
+<div class="admin-card">
+<div class="eyebrow">SCRIPTURES LIBRARY</div>
+<h2 class="gb-card-title">資料庫經文列表（verses）</h2>
+<div class="admin-toolbar">
+<input class="form-input" id="admVerseSearch" type="search" placeholder="搜尋出處、經文或日期…">
+<select class="form-select" id="admVerseCatFilter">
+<option value="">全部分類</option>
+<option value="平安安慰">平安安慰</option>
+<option value="力量信心">力量信心</option>
+<option value="愛與喜樂">愛與喜樂</option>
+<option value="智慧引導">智慧引導</option>
+<option value="感恩讚美">感恩讚美</option>
+<option value="禱告交託">禱告交託</option>
+</select>
+<select class="form-select" id="admVerseStatusFilter">
+<option value="all">全部狀態</option>
+<option value="1">啟用中</option>
+<option value="0">已停用</option>
+</select>
+<span class="meta-date" id="admVerseCount"></span>
+</div>
+<div class="admin-table-wrap">
+<table class="admin-table">
+<thead>
+<tr>
+<th>ID</th>
+<th>出處</th>
+<th>分類</th>
+<th>經文內容</th>
+<th>指定日期</th>
+<th>狀態</th>
+<th>操作</th>
+</tr>
+</thead>
+<tbody id="admVersesBody">
+<tr><td colspan="7" style="text-align:center;color:var(--text-muted);">載入中…</td></tr>
+</tbody>
+</table>
+</div>
+<div class="admin-pager" id="admVersePager">
+<button type="button" class="btn-sm" id="admVersePrevBtn">上一頁</button>
+<span class="meta-date" id="admVersePageInfo">第 1 / 1 頁</span>
+<button type="button" class="btn-sm" id="admVerseNextBtn">下一頁</button>
+</div>
+</div>
+</div>
+</section>
+<footer class="stage-footer">
+<span>阿揚世界 &nbsp;/&nbsp; AYANG WORLD</span>
+<span>Powered by Cloudflare Workers &amp; D1</span>
+</footer>
+</div>
+</main>
+</div>
+<!-- ==================== DIALOG: 我的收藏經文 ==================== -->
+<dialog id="savedDialog" class="saved-verse-dialog">
+<div class="dlg-head">
+<div>
+<h3>我的收藏經文</h3>
+<p class="saved-verse-meta" id="savedVerseMeta">登入後即可檢視與管理您收藏的經文</p>
+</div>
+<div class="saved-dlg-head-actions">
+<button type="button" class="btn-sm" id="refreshSavedVerseBtn" hidden>重新整理</button>
+<button type="button" class="arrow-btn" id="closeSavedBtn" aria-label="關閉">×</button>
+</div>
+</div>
+<div id="savedList" class="saved-verse-list" aria-live="polite"></div>
+</dialog>
+<!-- ==================== DIALOG: 新增/編輯行程 ==================== -->
+<dialog id="eventDialog">
+<div class="dlg-head">
+<h3 id="eventDlgTitle">新增行程</h3>
+<button class="arrow-btn" id="closeEventBtn" aria-label="關閉">×</button>
+</div>
+<form id="eventForm">
+<input type="hidden" id="evId">
+<div class="form-field">
+<label for="evTitle">行程名稱</label>
+<input class="form-input" id="evTitle" maxlength="120" type="text" required placeholder="例如：讀經分享、專案討論、運動…">
+</div>
+<div class="form-grid">
+<div class="form-field">
+<label for="evDate">開始日期</label>
+<input class="form-input" id="evDate" type="date" min="1000-01-01" max="9999-12-31" required>
+</div><div class="form-field"><label for="end">結束日期</label><input class="form-input" id="end" type="date" min="1000-01-01" max="9999-12-31" required></div></div>
+<div class="shortcuts"><button type="button" class="pill-btn" data-n="1">單日</button><button type="button" class="pill-btn" data-n="2">2 天</button><button type="button" class="pill-btn" data-n="3">3 天</button><button type="button" class="pill-btn" data-n="7">7 天</button><label><input type="checkbox" id="all">全天</label></div>
+<div id="summary" role="status"></div>
+<div class="form-grid" id="times">
+<div class="form-field"><label for="evTime">開始時間</label><input class="form-input" id="evTime" type="time" required></div>
+<div class="form-field"><label for="until">結束時間（選填）</label><input class="form-input" id="until" type="time"></div></div><div class="form-field">
+<label>標籤顏色</label>
+<div class="color-picker">
+<label class="color-opt"><input type="radio" name="evColor" value="pine" checked><span class="swatch dot-pine"></span>松綠</label>
+<label class="color-opt"><input type="radio" name="evColor" value="terra"><span class="swatch dot-terra"></span>赤陶</label>
+<label class="color-opt"><input type="radio" name="evColor" value="gold"><span class="swatch dot-gold"></span>古銅</label>
+<label class="color-opt"><input type="radio" name="evColor" value="slate"><span class="swatch dot-slate"></span>黛藍</label>
+</div>
+</div>
+<div class="dlg-actions">
+<button type="button" class="pill-btn" id="cancelEventBtn">取消</button>
+<button type="submit" class="pill-btn primary">儲存行程</button>
+</div>
+</form>
+</dialog>
+<!-- ==================== DIALOG: 會員登入 ==================== -->
+<dialog id="loginDialog">
+<div class="dlg-head">
+<h3>會員登入</h3>
+<button class="arrow-btn" id="closeLoginBtn" aria-label="關閉">×</button>
+</div>
+<form id="loginForm">
+<div class="form-field">
+<label for="loginUsername">帳號</label>
+<input class="form-input" id="loginUsername" type="text" required autocomplete="username" placeholder="請輸入帳號（例如 wyc）">
+</div>
+<div class="form-field">
+<label for="loginPassword">密碼</label>
+<input class="form-input" id="loginPassword" type="password" required autocomplete="current-password" placeholder="請輸入密碼">
+</div>
+<div class="ts-box" id="loginTurnstile"></div>
+<p class="gb-err" id="loginErr" role="alert"></p>
+<div class="dlg-actions">
+<button type="button" class="pill-btn" id="cancelLoginBtn">取消</button>
+<button type="submit" class="pill-btn primary" id="loginSubmitBtn">登入</button>
+</div>
+</form>
+</dialog>
+<!-- ==================== DIALOG: 編輯使用者 ==================== -->
+<dialog id="adminEditUserDialog">
+<div class="dlg-head">
+<h3>編輯帳號</h3>
+<button class="arrow-btn" id="closeAdmEditBtn" aria-label="關閉">×</button>
+</div>
+<form id="admEditUserForm">
+<input type="hidden" id="admEditId">
+<div class="form-field">
+<label for="admEditUsername">帳號名稱</label>
+<input class="form-input" id="admEditUsername" type="text" readonly>
+</div>
+<div class="form-field">
+<label for="admEditRole">角色權限</label>
+<select class="form-select" id="admEditRole">
+<option value="member">member（一般會員）</option>
+<option value="admin">admin（管理員）</option>
+</select>
+</div>
+<div class="form-field">
+<label for="admEditAccId">帳號編號 (account_id)</label>
+<input class="form-input" id="admEditAccId" type="text" maxlength="64" placeholder="選填">
+</div>
+<div class="form-field">
+<label for="admEditNote">備註 (note)</label>
+<input class="form-input" id="admEditNote" type="text" maxlength="200" placeholder="選填">
+</div>
+<div class="form-field">
+<label for="admEditPass">重設密碼（留空則不變更）</label>
+<input class="form-input" id="admEditPass" type="password" minlength="6" maxlength="128" placeholder="若要更改密碼請輸入至少 6 碼">
+</div>
+<p class="gb-err" id="admEditErr" role="alert"></p>
+<div class="dlg-actions">
+<button type="button" class="pill-btn" id="cancelAdmEditBtn">取消</button>
+<button type="submit" class="pill-btn primary" id="admEditSubmitBtn">儲存變更</button>
+</div>
+</form>
+</dialog>
+<!-- ==================== DIALOG: 編輯經文 ==================== -->
+<dialog id="adminEditVerseDialog">
+<div class="dlg-head">
+<h3>編輯經文</h3>
+<button class="arrow-btn" id="closeAdmEditVerseBtn" aria-label="關閉">×</button>
+</div>
+<form id="admEditVerseForm">
+<input type="hidden" id="admEditVerseId">
+<div class="form-field">
+<label for="admEditVerseRef">經文出處 (ref)</label>
+<input class="form-input" id="admEditVerseRef" type="text" required minlength="2" maxlength="64">
+</div>
+<div class="form-grid">
+<div class="form-field">
+<label for="admEditVerseCat">分類</label>
+<select class="form-select" id="admEditVerseCat">
+<option value="平安安慰">平安安慰</option>
+<option value="力量信心">力量信心</option>
+<option value="愛與喜樂">愛與喜樂</option>
+<option value="智慧引導">智慧引導</option>
+<option value="感恩讚美">感恩讚美</option>
+<option value="禱告交託">禱告交託</option>
+</select>
+</div>
+<div class="form-field">
+<label for="admEditVerseEnabled">狀態</label>
+<select class="form-select" id="admEditVerseEnabled">
+<option value="1">啟用</option>
+<option value="0">停用</option>
+</select>
+</div>
+</div>
+<div class="form-field">
+<label for="admEditVersePinned">指定顯示日期（選填：YYYY-MM-DD 或 MM-DD）</label>
+<input class="form-input" id="admEditVersePinned" type="text" maxlength="10" placeholder="留空表示一般輪播">
+</div>
+<div class="form-field">
+<label for="admEditVerseText">經文內容</label>
+<textarea class="gb-textarea" id="admEditVerseText" style="min-height:96px;" required minlength="2" maxlength="500"></textarea>
+</div>
+<p class="gb-err" id="admEditVerseErr" role="alert"></p>
+<div class="dlg-actions">
+<button type="button" class="pill-btn" id="cancelAdmEditVerseBtn">取消</button>
+<button type="submit" class="pill-btn primary" id="admEditVerseSubmitBtn">儲存變更</button>
+</div>
+</form>
+</dialog>
+<!-- ==================== DIALOG: 遊戲結束 ==================== -->
+<dialog id="gmOverDialog">
+<div class="dlg-head">
+<h3 id="gmModalTitle">遊戲結束</h3>
+<button class="arrow-btn" id="gmCloseBtn" aria-label="關閉">×</button>
+</div>
+<p id="gmModalDesc" style="margin:0 0 18px;font-size:14.5px;line-height:1.7;color:var(--text-muted);"></p>
+<div class="dlg-actions">
+<button type="button" class="pill-btn" id="gmDismissBtn">先休息一下</button>
+<button type="button" class="pill-btn primary" id="gmRestartBtn">再試一次</button>
+</div>
+</dialog>
+<!-- ==================== DIALOG: 電影詳情 (YTS API) ==================== -->
+<dialog id="ytsDialog" class="yts-dialog">
+  <div class="dlg-head">
+    <h3 id="ytsDlgHeading">電影詳情</h3>
+    <button type="button" class="arrow-btn" id="ytsCloseBtn" aria-label="關閉">×</button>
+  </div>
+  <div class="yts-details" id="ytsDetails"></div>
+</dialog>
+<div class="il-tip" id="ilTip" hidden></div>
+<div role="status" id="toast"></div>
+<button id="guideToggle" class="guide-face" aria-controls="guidePanel" aria-expanded="false" aria-label="開啟小羊 AI 聊天助理" title="第一次來嗎？問問小羊">
+  <span>問小羊</span>
+</button>
+<aside id="guidePanel" aria-label="阿揚網路世界－AI 聊天助理" hidden>
+  <header>
+    <span class="guide-face"></span>
+    <div><strong>小羊 · AI 聊天助理</strong><small>阿揚網路世界</small></div>
+    <button id="guideClear">清除對話</button>
+    <button id="guideClose" aria-label="收起聊天視窗">×</button>
+  </header>
+  <div id="guideScroll">
+    <div class="guide-msg">嗨，我是小羊！第一次來嗎？<br>選個想做的事，我帶你去。</div>
+    <div id="guideTopics"></div>
+    <div id="guideLog" role="log" aria-label="對話紀錄"></div>
+  </div>
+  <div id="guideVerify" hidden>
+    <small id="guideStatus" role="status"></small>
+    <div id="guideTurnstile"></div>
+  </div>
+  <form id="guideForm">
+    <div><input id="guideInput" maxlength="180" autocomplete="off" aria-label="輸入網站使用問題" placeholder="想知道網站怎麼用？">
+    <button aria-label="送出問題"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m3 10 18-7-7 18-3-8zM11 13 21 3"/></svg></button></div>
+    <small id="guideNotice">問題與最近三輪對話會傳給 Gemini，請勿輸入個資。</small>
+  </form>
+</aside>
+<script src="assets/app.js?v=media1"></script>
+</body>
+</html>

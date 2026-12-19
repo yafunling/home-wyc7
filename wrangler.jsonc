@@ -1,0 +1,41 @@
+{
+  "name": "home",
+  "workers_dev": true,
+  "preview_urls": false,
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-13",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "ayang-world-db",
+      "database_id": "441beafa-2b44-4f8b-8745-d3f4c2cc6199"
+    }
+  ],
+  "ratelimits": [
+    { "name": "GUIDE_LIMIT", "namespace_id": "73102", "simple": { "limit": 10, "period": 60 } }
+  ],
+  "vars": {
+    "GEMINI_MODEL": "gemini-3.1-flash-lite",
+    "TURNSTILE_SITEKEY": "0x4AAAAAAGtdYqB02ar9DTOV",
+    "TURNSTILE_HOSTNAMES": "home.wyc7.workers.dev"
+  },
+  "observability": {
+    "enabled": true,
+    "logs": {
+      "enabled": true,
+      "head_sampling_rate": 1,
+      "invocation_logs": true,
+      "persist": true
+    },
+    "traces": {
+      "enabled": true,
+      "head_sampling_rate": 0.1,
+      "persist": true
+    }
+  }
+}

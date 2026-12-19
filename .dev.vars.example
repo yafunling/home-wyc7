@@ -1,0 +1,8 @@
+# 選用。複製成 .dev.vars 後，只在本機填入開發用設定。
+# Turnstile 的測試網站金鑰和密鑰須成對，主機名稱須符合驗證結果。
+TURNSTILE_HOSTNAMES=localhost,127.0.0.1
+# TURNSTILE_SITEKEY=
+# TURNSTILE_SECRET=
+
+# 線上導覽使用 Gemini，本機可不填。
+# GEMINI_API_KEY=
