@@ -1,5 +1,5 @@
 """Single-instance media service. Only accept canonical IDs from the site Worker."""
-import urllib.request
+from yt_dlp import YoutubeDL
 import hmac
 import json
 import os
@@ -102,18 +102,19 @@ def application(environ, start_response):
     info = re.fullmatch(r"/info/(BV[A-Za-z0-9]{10}|av[1-9]\d{0,17})", path)
     if info and environ["REQUEST_METHOD"] == "POST":
         code = info.group(1)
-        query = "bvid=" + code if code.startswith("BV") else "aid=" + code[2:]
-        req = urllib.request.Request("https://api.bilibili.com/x/web-interface/view?" + query,
-                                     headers={"Referer": "https://www.bilibili.com/"})
         try:
-            with urllib.request.urlopen(req, timeout=7) as response:
-                result = json.loads(response.read(2097152))
-            data = result["data"]
-            if result["code"] != 0 or not isinstance(data, dict):
+            with YoutubeDL({"quiet": True, "cachedir": False, "socket_timeout": 10}, auto_init=False) as client:
+                with client.urlopen("https://www.bilibili.com/video/" + code + "/") as response:
+                    html = response.read(4194304).decode("utf8")
+            marker = re.search(r"window\.__INITIAL_STATE__\s*=\s*", html)
+            if not marker:
                 raise ValueError()
+            state, _ = json.JSONDecoder().raw_decode(html, marker.end())
+            data = state["videoData"]
             summary = {key: data.get(key) for key in ("title", "pic", "rights", "owner", "pages")}
             body = json.dumps({"code": 0, "data": summary}).encode()
-        except (OSError, KeyError, TypeError, ValueError):
+        except Exception as exc:
+            print("Metadata unavailable:", type(exc).__name__, flush=True)
             yield status("502 Bad Gateway", "metadata unavailable")
             return
         start_response("200 OK", [("Content-Type", "application/json"), ("Cache-Control", "no-store")])
