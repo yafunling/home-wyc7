@@ -28,7 +28,9 @@ def build_command(video_id, fmt):
         args += ["-x", "--audio-format", "mp3", "--audio-quality", "192K"]
     else:
         args += ["--merge-output-format", "mp4"]
-    return args + ["--", "https://www.youtube.com/watch?v=" + video_id]
+    code, _, page = video_id.partition("-")
+    watch = "https://www.bilibili.com/video/" + code + "/" + ("?p=" + page if page else "")
+    return args + ["--", watch]
 
 
 def disk_usage(folder):
@@ -67,18 +69,13 @@ def generate(folder, video_id, fmt):
         message = errors.read_text(encoding="utf-8", errors="replace").lower()
         # Avoid logging request URLs, user input, cookies or response bodies.
         reason = next((category for fragment, category in [
-            ("not a bot", "verification"), ("sign in", "login"),
+            ("http error 412", "verification"), ("-352", "verification"), ("not a bot", "verification"), ("sign in", "login"),
             ("http error 403", "forbidden"), ("http error 429", "rate_limit"),
             ("timed out", "timeout"), ("requested format", "format"),
             ("certificate verify", "certificate"), ("ffmpeg", "conversion"),
             ("video unavailable", "unavailable"), ("private video", "private"),
         ] if fragment in message), "filtered" if not child.returncode else "unknown")
         print("Media processing failed:", reason, child.returncode, flush=True)
-        if reason == "unknown" and video_id == "el3E4MbxRqQ":
-            # Short, redacted diagnostic for the public smoke-test clip only.
-            last = next((s for s in reversed(message.splitlines()) if s.startswith("error:")), "")
-            last = re.sub(r"https?://\S+|[a-z0-9_-]{10,}|\S*[@=]\S*", "...", last)
-            print("Test clip:", last[:350], flush=True)
         if reason in ("verification", "login"):
             raise PermissionError()
         raise ValueError()
@@ -101,7 +98,7 @@ def application(environ, start_response):
             environ.get("HTTP_AUTHORIZATION", "").encode(), ("Bearer " + token).encode()):
         yield status("403 Forbidden", "forbidden")
         return
-    match = re.fullmatch(r"/file/([A-Za-z0-9_-]{11})\.(mp4|mp3)", path)
+    match = re.fullmatch(r"/file/((?:BV[A-Za-z0-9]{10}|av[1-9]\d{0,17})(?:-[1-9]\d{0,3})?)\.(mp4|mp3)", path)
     if not match or environ["REQUEST_METHOD"] != "POST":
         yield status("400 Bad Request", "invalid")
         return
