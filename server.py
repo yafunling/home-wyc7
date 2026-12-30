@@ -1,4 +1,5 @@
 """Single-instance media service. Only accept canonical IDs from the site Worker."""
+import urllib.request
 import hmac
 import json
 import os
@@ -97,6 +98,26 @@ def application(environ, start_response):
     if len(token) < 32 or not hmac.compare_digest(
             environ.get("HTTP_AUTHORIZATION", "").encode(), ("Bearer " + token).encode()):
         yield status("403 Forbidden", "forbidden")
+        return
+    info = re.fullmatch(r"/info/(BV[A-Za-z0-9]{10}|av[1-9]\d{0,17})", path)
+    if info and environ["REQUEST_METHOD"] == "POST":
+        code = info.group(1)
+        query = "bvid=" + code if code.startswith("BV") else "aid=" + code[2:]
+        req = urllib.request.Request("https://api.bilibili.com/x/web-interface/view?" + query,
+                                     headers={"Referer": "https://www.bilibili.com/"})
+        try:
+            with urllib.request.urlopen(req, timeout=7) as response:
+                result = json.loads(response.read(2097152))
+            data = result["data"]
+            if result["code"] != 0 or not isinstance(data, dict):
+                raise ValueError()
+            summary = {key: data.get(key) for key in ("title", "pic", "rights", "owner", "pages")}
+            body = json.dumps({"code": 0, "data": summary}).encode()
+        except (OSError, KeyError, TypeError, ValueError):
+            yield status("502 Bad Gateway", "metadata unavailable")
+            return
+        start_response("200 OK", [("Content-Type", "application/json"), ("Cache-Control", "no-store")])
+        yield body
         return
     match = re.fullmatch(r"/file/((?:BV[A-Za-z0-9]{10}|av[1-9]\d{0,17})(?:-[1-9]\d{0,3})?)\.(mp4|mp3)", path)
     if not match or environ["REQUEST_METHOD"] != "POST":
