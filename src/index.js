@@ -1,3 +1,4 @@
+import { media } from './media.js';
 import { calendarWeather } from './weather.js';
 import {refreshUS} from './us-stocks.js';
 import { watch, stocks, syncStocks, saveStocks } from './stocks.js';
@@ -501,6 +502,14 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
+    if (url.pathname === '/media' && env.ASSETS) {
+      return env.ASSETS.fetch(new Request(new URL('/', url), request));
+    }
+    if (url.pathname.startsWith('/api/media/')) {
+      if (!await getSessionUser(request, env)) return jsonResponse({error:'請先登入'},401);
+      return media(request, env, jsonResponse);
+    }
+
     if (url.pathname === '/api/guide/pass') return chatWithGuide(request, env, true);
     if (url.pathname === '/api/guide') return chatWithGuide(request, env, false);
 
@@ -522,6 +531,7 @@ export default {
       const user = await getSessionUser(request, env);
       return jsonResponse({
         user,
+        mediaAvailable: Boolean(env.MEDIA_ORIGIN && env.MEDIA_TOKEN?.length >= 32),
         turnstileSitekey: env.TURNSTILE_SITEKEY || ''
       });
     }

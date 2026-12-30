@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#f7f6ef">
 <title>阿揚世界</title>
 <link id="siteIcon" rel="icon" href="logo-light.png" type="image/png">
-<link rel=stylesheet href="assets/style.css?v=cards3-weather3">
+<link rel=stylesheet href="assets/style.css?v=media2">
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onTurnstileApiLoad&render=explicit" async defer></script>
 <link rel="stylesheet" href="assets/bcard-android-110.css?v=fold1">
 </head>
@@ -657,6 +657,53 @@
 </article>
 </div>
 </section>
+<section class="view" id="view-media">
+<div class="heading-row"><div><div class="eyebrow">MEDIA · 會員工具</div><h1>影音下載</h1></div><span class="meta-date">MP4 ／ MP3</span></div>
+<div id="mediaGate" class="gb-feed-card">
+<h2 class="gb-card-title">登入後使用影音工具</h2>
+<p class="gb-card-sub">阿揚世界會員與 guest 都可以使用。</p>
+<button class="pill-btn primary" id="mediaLogin">登入阿揚世界</button>
+</div>
+<div class="gb-layout" id="mediaTools" hidden>
+<form id="mediaForm" class="gb-feed-card">
+<div class="eyebrow">BILIBILI</div>
+<h2 class="gb-card-title"><label for="mediaURL">貼上 Bilibili 網址</label></h2>
+<p class="gb-card-sub">支援 BV、av 影片網址及分集，最長 20 分鐘、檔案上限 80 MB。請只下載已獲允許的內容。</p>
+<input class="form-input" id="mediaURL" type="url" required maxlength="1024" placeholder="https://www.bilibili.com/video/BV…/" autocomplete="off">
+<p id="mediaOffline" hidden>目前可預覽影片及將本機檔案轉成 MP3。Bilibili 下載服務尚未連線。</p>
+<div id="mediaActions">
+<button class="pill-btn primary" id="mediaSave" type="submit" value="mp4">下載 MP4</button>
+<button class="pill-btn primary" id="mediaAudio" type="submit" value="mp3">下載 MP3</button>
+<button class="pill-btn" type="button" id="mediaStop" hidden>取消接收</button>
+</div>
+<small>MP4 最高 720p · MP3 192 kbps</small>
+<progress id="mediaTransfer" max="100" hidden></progress>
+<a class="pill-btn" id="mediaRetry" hidden>再次儲存</a>
+<p id="mediaStatus" role="status"></p>
+<div id="mediaResult" hidden>
+<img id="mediaCover" alt="" referrerpolicy="no-referrer">
+<h3 id="mediaTitle"></h3><p id="mediaAuthor"></p>
+<a id="mediaWatch" target="_blank" rel="noopener noreferrer">在 Bilibili 開啟 ↗</a>
+
+</div>
+</form>
+<div class="gb-feed-card">
+<div class="eyebrow">MP3 · 192 kbps</div>
+<h2 class="gb-card-title">本機檔案轉 MP3</h2>
+<p class="gb-card-sub">選擇裝置上的影片或音檔，轉檔全程在本機完成。請使用有權處理的檔案，建議先試短片。</p>
+<label for="mediaFile">本機檔案（最多 80 MB）</label>
+<input id="mediaFile" type="file" accept="video/*,audio/*">
+<button class="pill-btn primary" id="mediaConvert">開始轉檔</button>
+<button class="pill-btn" id="mediaCancel" hidden>取消</button>
+<p id="mediaProgress" role="status"></p>
+<progress id="mediaBar" max="100" hidden></progress>
+<a class="pill-btn primary" id="mediaDownload" hidden>下載 MP3</a>
+<hr>
+<p>前往 <a href="https://www.bilibili.com/zh-Hant" target="_blank" rel="noopener noreferrer">Bilibili 繁中首頁 ↗</a>，開啟影片後複製網址。</p>
+<small>音訊編碼使用 <a href="https://lame.sourceforge.net/">LAME</a> · <a href="assets/lamejs/LICENSE">lamejs 1.2.7</a></small>
+</div>
+</div>
+</section>
 <section class="view" id="view-guestbook">
 <div class="heading-row">
 <div>
@@ -1206,6 +1253,6 @@
     <small id="guideNotice">問題與最近三輪對話會傳給 Gemini，請勿輸入個資。</small>
   </form>
 </aside>
-<script src="assets/app.js?v=cards2-weather3"></script>
+<script src="assets/media.js?v=bili1"></script><script src="assets/app.js?v=media4"></script>
 </body>
 </html>

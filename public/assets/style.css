@@ -3322,3 +3322,18 @@ border-color: var(--danger);
 .cw-hour div {font-size:13px; text-align:center; padding:0 3px; overflow-wrap:anywhere}
 .cw-head a[hidden] {display:none}
 #cwOfficial:not([hidden]) + #cwBackup {margin-left:0}
+#view-media [hidden]{display:none!important}
+#view-media .gb-feed-card{min-width:0;overflow-wrap:anywhere;line-height:1.75}
+#view-media .pill-btn{margin:12px 6px 0 0;text-decoration:none}
+#view-media a:not(.pill-btn){color:var(--brand);text-decoration:underline}
+#view-media input,#mediaBar{display:block;width:100%;margin-top:10px;accent-color:var(--brand)}
+#mediaFile{padding:16px;border:1px dashed var(--border);border-radius:14px}
+#mediaFile::file-selector-button{padding:8px 12px;margin-right:12px;border:0;border-radius:9px;color:white;background:var(--brand);cursor:pointer}
+#mediaCover{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:14px}
+#view-media hr{margin:24px 0 16px;border:0;border-top:1px solid var(--border)}
+#view-media p:empty{display:none}
+#view-media p:not(.gb-card-sub){margin:12px 0}
+#view-media button:disabled{opacity:.55;cursor:wait}
+
+#mediaTransfer{display:block;width:100%;margin:12px 0;accent-color:var(--brand)}
+#mediaActions{display:flex;flex-wrap:wrap;margin-bottom:10px}

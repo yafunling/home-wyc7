@@ -19,6 +19,7 @@ const NAV_ITEMS = [
 { id: 'photos',    label: '照片分享',       badge: '相簿',     icon: 'M4 6h16a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM8.5 10.5a1.5 1.5 0 1 0 0 .01M21 15l-5-5-6 6-3-3-4 4' },
 { id: 'youtube',   label: '影片分享',       badge: '影音',     icon: 'M3 8a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3zM10 9.5l5 2.5-5 2.5z' },
 { id: 'games', label: '遊戲集合', badge: '', icon: 'M7 6h10q3 0 4 5l1 6a2.5 2.5 0 0 1-4.3 2L15 16H9l-2.7 3A2.5 2.5 0 0 1 2 17l1-6q1-5 4-5ZM6 11h4M8 9v4M15 12h.1M18 10h.1' },
+{ id: 'media', label: '影音下載', badge: 'MP3', icon: 'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5' },
 { id: 'guestbook', label: '留言區',         badge: '互動',     icon: 'M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9l-5 4v-4H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z' },
 { id: 'yts-api',   label: 'YTS API',        badge: '電影',     icon: 'M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM7 5v14M17 5v14M3 9h4M17 9h4M3 15h4M17 15h4M10.5 9.8 14.5 12l-4 2.2z' }
 ];
@@ -175,7 +176,13 @@ ${item.badge ? `<span class="nav-badge">${item.badge}</span>` : ''}
 </button>
 `).join('');
 $('navList').querySelectorAll('.nav-item').forEach(btn => {
-btn.onclick = () => switchView(btn.dataset.view);
+btn.onclick = () => {
+  if (btn.dataset.view === 'media' && location.pathname !== '/media') {
+    window.open('/media', '_blank', 'noopener');
+    return;
+  }
+  switchView(btn.dataset.view);
+};
 });
 }
 let redrawInterestCharts = () => {};
@@ -191,6 +198,10 @@ let getYtsSearchPool = () => [];
 let syncYtsFavoritesForAuth = () => {};
 let syncVerseFavoritesForAuth = () => {};
 function switchView(viewId, preserveInterestHash = false) {
+if (location.pathname === '/media' && viewId !== 'media') {
+  location.assign('/#' + encodeURIComponent(viewId));
+  return;
+}
 if (viewId === 'admin' && (!currentUser || currentUser.role !== 'admin')) {
 notify('請先以管理員身分登入');
 viewId = 'home';
@@ -234,7 +245,7 @@ history.replaceState(null, '', '#interest');
 history.replaceState(null, '', '#' + viewId);
 if (game) $('game-' + game.id).scrollIntoView();
 else window.scrollTo(0, 0);
-} else if (location.hash !== '#' + activeView) {
+} else if (location.pathname !== '/media' && location.hash !== '#' + activeView) {
 history.replaceState(null, '', '#' + activeView);
 }
 }
@@ -340,6 +351,7 @@ renderTurnstile('login');
 let resetGuide = () => {};
 let guideUser = null;
 function renderAuth() {
+window.mediaAuth(currentUser, openLoginModal);
 if (guideUser !== currentUser) {
   resetGuide();
   guideUser = currentUser;
@@ -3680,6 +3692,10 @@ if (res.ok) {
 const data = await res.json();
 currentUser = data.user || null;
 if (data.turnstileSitekey) turnstileSitekey = data.turnstileSitekey;
+if (data.mediaAvailable === false) {
+  $('mediaActions').hidden = true;
+  $('mediaOffline').hidden = false;
+}
 }
 } catch {}
 }
@@ -3688,7 +3704,8 @@ renderNav();
 syncCalendarForAuth(true);
 syncYtsFavoritesForAuth(true);
 syncVerseFavoritesForAuth(true);
-const rawHash = location.hash.replace('#', '');
+if (location.pathname === '/media') document.title = '影音下載｜阿揚世界';
+const rawHash = location.pathname === '/media' ? 'media' : location.hash.replace('#', '');
 if (rawHash.startsWith('p=') || rawHash.startsWith('interest&')) {
 switchView('interest', true);
 } else if (getVisibleNavItems().concat(gameLinks).some(n => n.id === rawHash)) {
