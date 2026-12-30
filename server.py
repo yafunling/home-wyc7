@@ -44,8 +44,9 @@ def disk_usage(folder):
 def generate(folder, video_id, fmt):
     # Keep the shared credential out of child processes.
     env = {k: v for k, v in os.environ.items() if k != "MEDIA_TOKEN"}
-    with subprocess.Popen(build_command(video_id, fmt), cwd=folder, env=env,
-                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+    errors = folder / "errors.txt"
+    with errors.open("wb") as log, subprocess.Popen(build_command(video_id, fmt), cwd=folder, env=env,
+                          stdout=subprocess.DEVNULL, stderr=log,
                           start_new_session=os.name == "posix") as child:
         deadline = time.monotonic() + 90
         while child.poll() is None:
@@ -63,6 +64,18 @@ def generate(folder, video_id, fmt):
             time.sleep(0.25)
     output = folder / ("media." + fmt)
     if child.returncode or not output.is_file() or not output.stat().st_size:
+        message = errors.read_text(encoding="utf-8", errors="replace").lower()
+        # Only report fixed categories. Never log URLs, cookies or response bodies.
+        reason = next((category for fragment, category in [
+            ("not a bot", "verification"), ("sign in", "login"),
+            ("http error 403", "forbidden"), ("http error 429", "rate_limit"),
+            ("timed out", "timeout"), ("requested format", "format"),
+            ("certificate verify", "certificate"), ("ffmpeg", "conversion"),
+            ("video unavailable", "unavailable"), ("private video", "private"),
+        ] if fragment in message), "filtered" if not child.returncode else "unknown")
+        print("Media processing failed:", reason, child.returncode, flush=True)
+        if reason in ("verification", "login"):
+            raise PermissionError()
         raise ValueError()
     if output.stat().st_size > LIMIT:
         raise OverflowError()
@@ -100,6 +113,9 @@ def application(environ, start_response):
                 return
             except OverflowError:
                 yield status("413 Content Too Large", "size")
+                return
+            except PermissionError:
+                yield status("424 Failed Dependency", "source_verification")
                 return
             except (ValueError, OSError):
                 yield status("422 Unprocessable Entity", "unavailable")
