@@ -65,7 +65,7 @@ def generate(folder, video_id, fmt):
     output = folder / ("media." + fmt)
     if child.returncode or not output.is_file() or not output.stat().st_size:
         message = errors.read_text(encoding="utf-8", errors="replace").lower()
-        # Only report fixed categories. Never log URLs, cookies or response bodies.
+        # Avoid logging request URLs, user input, cookies or response bodies.
         reason = next((category for fragment, category in [
             ("not a bot", "verification"), ("sign in", "login"),
             ("http error 403", "forbidden"), ("http error 429", "rate_limit"),
@@ -74,6 +74,11 @@ def generate(folder, video_id, fmt):
             ("video unavailable", "unavailable"), ("private video", "private"),
         ] if fragment in message), "filtered" if not child.returncode else "unknown")
         print("Media processing failed:", reason, child.returncode, flush=True)
+        if reason == "unknown" and video_id == "el3E4MbxRqQ":
+            # Short, redacted diagnostic for the public smoke-test clip only.
+            last = next((s for s in reversed(message.splitlines()) if s.startswith("error:")), "")
+            last = re.sub(r"https?://\S+|[a-z0-9_-]{10,}|\S*[@=]\S*", "...", last)
+            print("Test clip:", last[:350], flush=True)
         if reason in ("verification", "login"):
             raise PermissionError()
         raise ValueError()
