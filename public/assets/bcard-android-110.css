@@ -1,0 +1,6 @@
+.bcard-download { border-top:1px solid var(--border) }
+.bcard-install { text-align:center;overflow-wrap:anywhere }
+.bcard-install img { display:block;margin:0 auto 12px;max-width:100%;height:auto;image-rendering:pixelated }
+.bcard-install p { margin:5px 0;color:var(--text);line-height:1.6;font-size:14px }
+.bcard-install a { margin-top:10px;text-decoration:none }
+.bcard-install a:hover,.bcard-install a:focus-visible { background:#fff4d2;color:#231e4e }

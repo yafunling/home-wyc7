@@ -18,9 +18,8 @@ const NAV_ITEMS = [
 { id: 'research',  label: '個人研究',       badge: '',   icon: 'M4 5.5A2.5 2.5 0 0 1 6.5 3H20v18H6.5A2.5 2.5 0 0 1 4 18.5zM8 7h8M8 11h8M8 15h5' },
 { id: 'photos',    label: '照片分享',       badge: '相簿',     icon: 'M4 6h16a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM8.5 10.5a1.5 1.5 0 1 0 0 .01M21 15l-5-5-6 6-3-3-4 4' },
 { id: 'youtube',   label: '影片分享',       badge: '影音',     icon: 'M3 8a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3zM10 9.5l5 2.5-5 2.5z' },
-{ id: 'games',     label: '網頁小遊戲',     badge: '記憶',     icon: 'M6 9h12a4 4 0 0 1 3.8 5.2l-1 3.2A2.5 2.5 0 0 1 18.4 19a2.5 2.5 0 0 1-2-1l-1.4-2H9l-1.4 2a2.5 2.5 0 0 1-2 1 2.5 2.5 0 0 1-2.4-1.6l-1-3.2A4 4 0 0 1 6 9zM8 12v3M6.5 13.5h3M15.5 12.5h.01M17.5 14.5h.01' },
+{ id: 'games', label: '遊戲集合', badge: '', icon: 'M7 6h10q3 0 4 5l1 6a2.5 2.5 0 0 1-4.3 2L15 16H9l-2.7 3A2.5 2.5 0 0 1 2 17l1-6q1-5 4-5ZM6 11h4M8 9v4M15 12h.1M18 10h.1' },
 { id: 'guestbook', label: '留言區',         badge: '互動',     icon: 'M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9l-5 4v-4H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z' },
-{ id: 'bcard', label: '唬爛王遊戲', badge: '',   icon: 'M2 5Q8 5 12 8Q16 5 22 5L21 12C20 18 15 19 12 15C9 19 4 18 3 12ZM5.5 10Q9 9 10 13Q6 14 5.5 10ZM18.5 10Q15 9 14 13Q18 14 18.5 10Z' },
 { id: 'yts-api',   label: 'YTS API',        badge: '電影',     icon: 'M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM7 5v14M17 5v14M3 9h4M17 9h4M3 15h4M17 15h4M10.5 9.8 14.5 12l-4 2.2z' }
 ];
 const ADMIN_NAV_ITEM = { id: 'admin', label: '管理後台', badge: 'Admin', icon: 'M12 3l8 4v5c0 5-3.5 8.5-8 9-4.5-.5-8-4-8-9V7l8-4zm-2 9 2 2 4-4' };
@@ -29,7 +28,143 @@ let turnstileSitekey = '0x4AAAAAAGtdYqB02ar9DTOV';
 function getVisibleNavItems() {
 return currentUser && currentUser.role === 'admin' ? [...NAV_ITEMS, ADMIN_NAV_ITEM] : NAV_ITEMS;
 }
+const gameLinks = Array.from(document.querySelectorAll('.game-grid article'), card => ({
+id: card.id.slice('game-'.length),
+label: card.querySelector('h2').textContent
+}));
 let activeView = 'home';
+const forecastPlaces = {
+  臺北市:[25.04,121.56], 新北市:[25.01,121.46], 基隆市:[25.13,121.74],
+  桃園市:[24.99,121.30], 新竹市:[24.81,120.97], 新竹縣:[24.84,121.01],
+  苗栗縣:[24.56,120.82], 臺中市:[24.16,120.65], 彰化縣:[24.08,120.54],
+  南投縣:[23.91,120.69], 雲林縣:[23.71,120.54], 嘉義市:[23.48,120.45],
+  嘉義縣:[23.46,120.29], 臺南市:[22.99,120.19], 高雄市:[22.62,120.30],
+  屏東縣:[22.67,120.49], 宜蘭縣:[24.75,121.75], 花蓮縣:[23.98,121.61],
+  臺東縣:[22.76,121.15], 澎湖縣:[23.57,119.57], 金門縣:[24.43,118.32], 連江縣:[26.16,119.95]
+};
+const cwPlace = $('cwPlace'), cwHours = $('cwHours'), cwSummary = $('cwSummary');
+for (const name of Object.keys(forecastPlaces)) cwPlace.add(new Option(name,name));
+try {
+  const saved = localStorage.getItem('calendar.weather.place');
+  if (Object.hasOwn(forecastPlaces,saved)) cwPlace.value = saved;
+} catch {}
+function skyDescription(code) {
+  if (code === 0) return ['☀️','晴'];
+  if (code === 1) return ['🌤️','晴時多雲'];
+  if (code === 2) return ['⛅','多雲'];
+  if (code === 3) return ['☁️','陰'];
+  if (code >= 45 && code <= 48) return ['🌫️','霧'];
+  if (code >= 51 && code <= 57) return ['🌦️','毛毛雨'];
+  if (code >= 61 && code <= 67) return ['🌧️','雨'];
+  if (code >= 80 && code <= 82) return ['🌦️','陣雨'];
+  if ((code >= 71 && code <= 77) || code === 85 || code === 86) return ['❄️','雪'];
+  if (code >= 95) return ['⛈️','雷雨'];
+  return ['—','未知'];
+}
+let cwRequest, cwKey, cwNext = 0;
+async function updateForecast(force = false) {
+  if (activeView !== 'calendar' || document.hidden) return;
+  const now = new Date(Date.now()+8*3600000);
+  const day = now.toISOString().slice(0,10);
+  const key = day + cwPlace.value;
+  const hour = now.getUTCHours();
+  if (key === cwKey && !force && (cwRequest || Date.now() < cwNext)) {
+    for (const tile of cwHours.children) (+tile.dataset.hour === hour ? tile.setAttribute('aria-current','time') : tile.removeAttribute('aria-current'));
+    return;
+  }
+  cwRequest?.abort();
+  const request = cwRequest = new AbortController();
+  const timer = setTimeout(()=>request.abort(),12000);
+  if (key !== cwKey) {
+    cwHours.replaceChildren();
+    $('cwOfficial').hidden = $('cwBackup').hidden = true;
+  }
+  cwKey = key;
+  cwSummary.textContent = '正在取得 07:00–19:00 預報…';
+  const [latitude,longitude] = forecastPlaces[cwPlace.value];
+  const query = new URLSearchParams({latitude, longitude, timezone:'Asia/Taipei',
+    start_date:day, end_date:day, hourly:'temperature_2m,precipitation_probability,weather_code'});
+  try {
+    let official = {}, town;
+    if (location.protocol !== 'file:') {
+      try {
+        const res = await fetch('/api/calendar/weather?city='+encodeURIComponent(cwPlace.value),
+          {signal:AbortSignal.any([request.signal,AbortSignal.timeout(6000)])});
+        if (res.ok) {
+          const data = await res.json();
+          if (data.day === day) {
+            official = data.hours || {};
+            town = data.town;
+          }
+        }
+      } catch { /* The backup also works when the Worker is unavailable. */ }
+    }
+    if (request !== cwRequest) return;
+    const forecastHours = [7, 10, 13, 16, 19];
+    const complete = row => Number.isFinite(row.temp) && Number.isFinite(row.rain) && row.sky;
+    let h;
+    if (!forecastHours.every(i => complete(official[i] || {}))) {
+      try {
+        const res = await fetch('https://api.open-meteo.com/v1/forecast?' + query,
+          {signal:request.signal,referrerPolicy:'no-referrer'});
+        if (res.ok) h = (await res.json()).hourly;
+      } catch { /* Retain available CWA data even if backup fails. */ }
+    }
+    if (request !== cwRequest) return;
+    const tiles = [], temps = [];
+    let usedCwa = false, usedBackup = false;
+    for (const i of forecastHours) {
+      const time = String(i).padStart(2,'0') + ':00';
+      const row = official[i] || {};
+      const index = h?.time?.indexOf(day+'T'+time) ?? -1;
+      const temp = row.temp ?? h?.temperature_2m?.[index];
+      const rain = row.rain ?? h?.precipitation_probability?.[index];
+      const [fallbackIcon,fallbackSky] = skyDescription(h?.weather_code?.[index]);
+      const sky = row.sky || fallbackSky;
+      const icon = !row.sky ? fallbackIcon : /雷/.test(sky) ? '⛈️' : /雪/.test(sky) ? '❄️' :
+        /雨/.test(sky) ? '🌧️' : /霧/.test(sky) ? '🌫️' : /陰/.test(sky) ? '☁️' :
+        /雲/.test(sky) ? '⛅' : '☀️';
+      const cwa = !!row.sky || row.temp != null || row.rain != null;
+      const backup = (!row.sky && fallbackSky !== '未知') || (row.temp == null && temp != null) ||
+        (row.rain == null && rain != null);
+      usedCwa ||= cwa;
+      usedBackup ||= backup;
+      const tile = document.createElement('div');
+      tile.className = 'cw-hour';
+      tile.dataset.hour = i;
+      if (i === hour) tile.setAttribute('aria-current','time');
+      if (Number.isFinite(temp)) temps.push(Math.round(temp));
+      tile.title = [cwa && '中央氣象署（天氣與降雨為三小時預報）',backup && 'Open-Meteo'].filter(Boolean).join(' + ');
+      tile.innerHTML = `<time>${time}${backup?'*':''}</time><i aria-hidden="true">${icon}</i><div></div>
+        <b>${Number.isFinite(temp)?Math.round(temp)+'°':'—'}</b>
+        <span aria-label="降雨機率">${Number.isFinite(rain)?Math.round(rain)+'%':'—'}</span>`;
+      tile.querySelector('div').textContent = sky;
+      tiles.push(tile);
+    }
+    if (!temps.length) throw Error();
+    $('cwOfficial').hidden = !usedCwa;
+    $('cwOfficial').href = 'https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID='+encodeURIComponent(town);
+    $('cwBackup').hidden = !usedBackup;
+    cwHours.replaceChildren(...tiles);
+
+    cwSummary.textContent = day.slice(5).replace('-','/')+' · 07:00–19:00 · '+Math.min(...temps)+'–'+Math.max(...temps)+'°C · 降雨機率（%）'+(usedCwa?' · 氣象署天氣與降雨每 3 小時一段':'');
+    cwNext = Date.now() + 60 * 60 * 1000;
+  } catch {
+    if (request !== cwRequest) return;
+    cwSummary.textContent = cwHours.childElementCount ? '更新失敗，暫時顯示上次預報' : '暫時無法取得天氣，請按「更新」重試';
+    cwNext = Date.now()+300000;
+  } finally {
+    clearTimeout(timer);
+    if (request === cwRequest) cwRequest = null;
+  }
+}
+cwPlace.onchange = () => {
+  try { localStorage.setItem('calendar.weather.place',cwPlace.value); } catch {}
+  updateForecast(true);
+};
+$('cwRefresh').onclick = () => updateForecast(true);
+setInterval(()=>updateForecast(),60000);
+document.addEventListener('visibilitychange',()=>updateForecast());
 function renderNav() {
 const items = getVisibleNavItems();
 $('navList').innerHTML = items.map(item => `
@@ -44,7 +179,6 @@ btn.onclick = () => switchView(btn.dataset.view);
 });
 }
 let redrawInterestCharts = () => {};
-let pauseMiniGame = () => {};
 let ensureGuestbookLoaded = () => {};
 let reloadGuestbook = () => {};
 let ensureAdminLoaded = () => {};
@@ -62,8 +196,8 @@ notify('請先以管理員身分登入');
 viewId = 'home';
 }
 const items = getVisibleNavItems();
-const found = items.find(n => n.id === viewId) || items[0];
-if (activeView === 'games' && found.id !== 'games') pauseMiniGame();
+const game = gameLinks.find(item => item.id === viewId);
+const found = items.find(n => n.id === (game ? 'games' : viewId)) || items[0];
 activeView = found.id;
 document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
 const target = $('view-' + activeView);
@@ -77,6 +211,7 @@ if (activeView === 'home') {
 syncVerseFavoritesForAuth(false);
 }
 if (activeView === 'calendar') {
+updateForecast();
 syncCalendarForAuth(false);
 }
 if (activeView === 'guestbook') {
@@ -95,6 +230,10 @@ requestAnimationFrame(() => redrawInterestCharts());
 if (!preserveInterestHash && !location.hash.startsWith('#interest') && !location.hash.startsWith('#p=')) {
 history.replaceState(null, '', '#interest');
 }
+} else if (activeView === 'games') {
+history.replaceState(null, '', '#' + viewId);
+if (game) $('game-' + game.id).scrollIntoView();
+else window.scrollTo(0, 0);
 } else if (location.hash !== '#' + activeView) {
 history.replaceState(null, '', '#' + activeView);
 }
@@ -821,9 +960,132 @@ $('calStorageHint').textContent = currentUser
 ? `☁️ 雲端同步：${currentUser.username} 的 D1 私有行事曆`
 : '🔒 請先登入資料庫帳號以檢視及編輯個人行事曆';
 }
+function renderWatchlist(data,today){
+ const box=$('watchList');
+ box.replaceChildren();
+ const companies=[...(data.companies||[])];
+ if(data.settings.kinds.length)companies.unshift({symbol:'2330',name:'台積電',market:'sii',kinds:data.settings.kinds});
+ for(const company of companies){
+   const {symbol,name,market}=company;
+   const row=document.createElement('div');
+   row.className='watch-row';
+   const label=document.createElement('strong');
+   label.textContent=name+' '+symbol+(market==='US'?' · 美股':'');
+   const events=data.items.filter(e=>e.symbol===symbol);
+   const next=events.find(e=>e.day>=today),last=events.at(-1);
+   const date=document.createElement(next||last?'button':'span');
+   const e=next||last;
+   date.textContent=e?(next?'':'等待公告 · 上次 ')+e.day+' '+e.title.split('｜').pop():'等待公告';
+   if(e){date.type='button';date.onclick=()=>selectCalDate(e.day)}
+   const remove=document.createElement('button');
+   remove.type='button';remove.className='pill-btn';remove.textContent='取消追蹤';
+   remove.setAttribute('aria-label','取消追蹤 '+name+' '+symbol);
+   remove.onclick=()=>changeStocks(false,{action:'remove',symbol});
+   const settings=document.createElement('details');
+   settings.className='watch-settings';
+   const summary=document.createElement('summary');
+   summary.textContent='顯示項目 · '+(company.kinds||[]).length+(market==='US'?'/3':'/4');
+   const controls=document.createElement('form');
+   controls.className='stock-line';
+   for(const [value,title] of Object.entries(market==='US'?{report:'季度財報',ex:'除息交易日',pay:'股息發放日'}:{report:'財報與法說會',ex:'除權息交易日',pay:'股息發放日',monthly:'每月營收'})){
+     const field=document.createElement('label'),input=document.createElement('input');
+     input.type='checkbox';input.name='kinds';input.value=value;
+     input.checked=company.kinds?.includes(value)??true;
+     field.append(input,title);controls.append(field);
+   }
+   const save=document.createElement('button');
+   save.type='submit';save.className='pill-btn primary';save.textContent='儲存顯示項目';
+   controls.append(save);
+   controls.onsubmit=event=>{
+     event.preventDefault();
+     changeStocks(false,{action:'configure',symbol,kinds:new FormData(controls).getAll('kinds')});
+   };
+   settings.append(summary,controls);
+   const upcoming=document.createElement('div');
+   upcoming.className='watch-dates';
+   for(const item of events.filter(x=>x.day>=today&&x!==next).slice(0,4)){
+     const link=document.createElement('button');
+     link.type='button';
+     link.textContent=item.day+' '+item.title.split('｜').pop();
+     link.onclick=()=>selectCalDate(item.day);
+     upcoming.append(link);
+   }
+   row.append(label,date,remove,upcoming,settings);box.append(row);
+ }
+}
+$('watchForm').onsubmit=e=>{
+ e.preventDefault();
+ const symbol=$('watchCode').value.trim().toUpperCase().replace('-','.');
+ if(/^(?:\d{4}|[A-Z]{1,6}(?:\.[A-Z]{1,2})?)$/.test(symbol))changeStocks(false,{action:'add',symbol});
+};
+let stockBusy=false;
+const stockColors={filing:'terra',board:'terra',estimate:'terra',report:'terra',monthly:'slate',ex:'gold',pay:'pine'};
+function displayStocks(data,reset=true){
+ $('watchList').replaceChildren();
+ calEvents=calEvents.filter(e=>!e.stock);
+ $('stockPanel').hidden=!currentUser||!data;
+ $('stockNext').replaceChildren();
+ $('stockNote').textContent='';
+ if(!currentUser||!data)return;
+ const {settings,items,checked,status}=data;
+ if(reset)for(const input of $('stockForm').querySelectorAll('input')){
+   input.checked=settings[input.name].map(String).includes(input.value);
+ }
+ $('stockSummary').textContent='提醒與同步設定';
+ const stamp=checked?new Date(checked).toLocaleString('zh-TW',{timeZone:'Asia/Taipei',hour12:false}):'等待首次排程';
+ const failures=Object.entries(status||{}).filter(([,n])=>n===false).map(([key])=>({news:'重大訊息',ex:'除權息預告',ir:'營運報告',div:'股利分派'}[key]));
+ $('stockTime').textContent='每天 04:30（台灣時間）更新 · 上次檢查 '+stamp+(failures.length?' · '+failures.join('、')+' 暫時無法讀取，已保留日期並比對備援來源':'');
+ const today=new Date(Date.now()+28800000).toISOString().slice(0,10);
+ renderWatchlist(data,today);
+ const count=(data.companies?.length||0)+(settings.kinds.length?1:0);
+ $('watchStatus').textContent=(count?'已追蹤 '+count+' 家公司 · 每天 04:30（台灣時間）分批更新'+(data.marketChecked?' · '+new Date(data.marketChecked).toLocaleString('zh-TW',{timeZone:'Asia/Taipei'}):''):'')+(data.warnings?.length?' · '+data.warnings.join('、')+' 暫時無法讀取，保留既有日期':'');
+ let shown=0;
+ for(const e of items){
+   calEvents.push({symbol:e.symbol||'2330',id:(e.symbol||'2330')+'-'+e.kind+e.period,stock:e.kind,title:e.title,start:e.day,end:e.day,time:'',until:'',color:stockColors[e.kind],source:e.source});
+   const n=calDays(today,e.day)-1;
+   if(n<0)continue;
+   const remind=settings.days.includes(n);
+   if(shown++>=4&&!remind)continue;
+   const b=document.createElement('button');
+   b.type='button';
+   b.textContent=(remind?'🔔 '+n+' 天後 · ':n===0?'今天 · ':'')+e.day.replaceAll('-','/')+' '+e.title;
+   b.onclick=()=>selectCalDate(e.day);
+   $('stockNext').append(b);
+ }
+ if(!shown)$('stockNext').textContent='等待下一次公告';
+}
+async function changeStocks(sync,action=null){
+ if(stockBusy||!currentUser)return;
+ const uid=currentUser.id,form=$('stockForm'),values=new FormData(form);
+ stockBusy=true;
+ for(const b of $('stockPanel').querySelectorAll('input,button,fieldset'))b.disabled=true;
+ $('stockNote').textContent=sync||action?.action==='add'?'正在查詢公告…':'儲存中…';
+ try{
+   const r=await fetch('/api/calendar/stocks',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(action|| (sync?{sync:true}:{days:values.getAll('days').map(Number)}))});
+   const data=await r.json();
+   if(!r.ok)throw Error(data.error||'操作失敗');
+   if(uid!==currentUser?.id)return;
+   displayStocks(data.stock,!sync&&!action);
+   renderCalendar();renderCalEvents();
+   if(action){
+     $('watchCode').value='';
+     $('stockNote').textContent=action.action==='configure'?'已更新 '+action.symbol+' 顯示項目':action.action==='remove'?'已取消追蹤 '+action.symbol:action.symbol+' 已在追蹤清單中';
+     return;
+   }
+   $('stockNote').textContent=sync?(data.refreshed?'已檢查資料來源，詳情見上方。':'五分鐘內已執行同步，請稍後再試。'):'已儲存訂閱設定';
+ }catch(e){if(uid===currentUser?.id)$('stockNote').textContent=e.message}
+ finally{stockBusy=false;for(const b of $('stockPanel').querySelectorAll('input,button,fieldset'))b.disabled=false}
+}
+$('stockForm').onsubmit=e=>{e.preventDefault();changeStocks(false)};
+$('stockSync').onclick=()=>changeStocks(true);
+setInterval(()=>{
+ if(currentUser&&activeView==='calendar'&&!document.hidden&&!stockBusy&&!$('watchCode').value&&!$('stockPanel').querySelector('details[open]'))loadCloudCalendarEvents(true);
+},300000);
+
 async function loadCloudCalendarEvents(force = false) {
 if (!currentUser || location.protocol === 'file:') {
 calEvents = [];
+displayStocks(null);
 calLoadedUserId = null;
 calLoading = false;
 updateCalStorageHint();
@@ -834,6 +1096,7 @@ return;
 if ((!force && calLoadedUserId === currentUser.id) || calLoading) {
 return;
 }
+const loadingUser=currentUser.id;
 calLoading = true;
 updateCalStorageHint();
 try {
@@ -844,6 +1107,7 @@ headers: { 'Accept': 'application/json' }
 if (res.status === 401) {
 currentUser = null;
 calEvents = [];
+displayStocks(null);
 calLoadedUserId = null;
 renderAuth();
 renderNav();
@@ -852,7 +1116,9 @@ return;
 }
 const data = await res.json();
 if (!res.ok) throw new Error(data?.error || '讀取行事曆失敗');
+if(loadingUser!==currentUser?.id)return;
 calEvents = (data.events || []).map(calendarRecord);
+displayStocks(data.stock);
 calLoadedUserId = currentUser.id;
 } catch (err) {
 notify(err.message || '讀取雲端行事曆失敗');
@@ -890,7 +1156,7 @@ function renderCalendar() {
      bar.className='cal-band dot-'+e.color+(e.start<from?' left':'')+(e.end>to?' right':'')
      bar.style.gridRow=row
      bar.style.gridColumn=Math.max(1,calDays(from,e.start))+' / '+Math.min(8,calDays(from,e.end)+1)
-     bar.style.marginTop=42+lane*24+'px'
+     bar.style.marginTop=49+lane*24+'px'
      bar.textContent=(e.start<from?'‹ ':'')+e.title+(e.end>to?' ›':'')
      bar.setAttribute('aria-hidden','true')
      grid.append(bar)
@@ -900,12 +1166,12 @@ function renderCalendar() {
      btn.className='cal-cell'+(k.slice(0,7)!==key.slice(0,7)?' muted':'')+(k===key?' selected':'')+(k===todayKey?' today':'')
      btn.style.gridRow=row
      btn.style.gridColumn=j+1
-     if(lanes.length>1)btn.style.minHeight=46+24*lanes.length+'px'
+     if(lanes.length)btn.style.minHeight=52+24*lanes.length+'px'
      btn.dataset.date=k
      btn.title=k+' '+list.map(e=>e.title).join('、')
      btn.setAttribute('aria-label',btn.title)
      btn.setAttribute('aria-pressed',k===key)
-     btn.innerHTML='<span class="num">'+Number(k.slice(-2))+'</span><span class="cal-dots">'+list.filter(e=>e.start===e.end).slice(0,3).map(e=>'<span class="cal-dot dot-'+e.color+'"></span>').join('')+'</span>'
+     btn.innerHTML='<span class="num">'+Number(k.slice(-2))+'</span><span class="cal-dots">'+list.filter(e=>e.start===e.end).slice(0,3).map(e=>'<span class="cal-dot dot-'+e.color+(e.stock?' stock-'+e.stock:'')+'"></span>').join('')+'</span>'
      btn.onclick=()=>selectCalDate(k)
      grid.append(btn)
    }
@@ -941,6 +1207,7 @@ return;
 }
 box.innerHTML = list.map(ev => {
 const c = normColor(ev.color);
+if(ev.stock)return `<div class="event-card c-${c}"><div><span class="event-time">${escapeHtml(ev.symbol)} · 自動訂閱</span><h4 class="event-title">${escapeHtml(ev.title)}</h4><a class="stock-link" href="${escapeHtml(ev.source)}" target="_blank" rel="noopener noreferrer">查看資料來源 ↗</a></div></div>`;
 return `
 <div class="event-card c-${c}">
 <div>
@@ -977,6 +1244,7 @@ headers: { 'Accept': 'application/json' }
 if (res.status === 401) {
 currentUser = null;
 calEvents = [];
+displayStocks(null);
 calLoadedUserId = null;
 renderAuth();
 renderNav();
@@ -1066,6 +1334,7 @@ if (res.status === 401) {
 $('eventDialog').close();
 currentUser = null;
 calEvents = [];
+displayStocks(null);
 calLoadedUserId = null;
 renderAuth();
 renderNav();
@@ -1998,12 +2267,26 @@ if (activeView === 'interest') redrawInterestCharts();
 })();
 const ALBUMS = [
 {
-title: 'Wyc 珍惜回憶',
+title: '相簿連結 1',
+desc: 'Wyc珍惜回憶 · 在 Google 相簿中查看',
 url: 'https://photos.google.com/share/AF1QipNoMIJuMFxwymwXhs6IT0_N_ZlUlAAYOHAX3yB338iFITvgGDGp8ZYOVTFGZidrDA?key=MFJvNmkwTzBrdUcxUXNvUVctc21BcjNxMkRFRFFB',
 cover: '/wyc-memories.jpg'
 },
 {
-title: '教會活動與義工服務',
+title: '相簿連結 2',
+desc: '待填入 Google Photos 相簿連結與封面圖',
+url: '',
+cover: ''
+},
+{
+title: '相簿連結 3',
+desc: '待填入 Google Photos 相簿連結與封面圖',
+url: '',
+cover: ''
+},
+{
+title: '相簿連結 4',
+desc: '教會活動與義工服務',
 url: 'https://photos.google.com/share/AF1QipPrUqIZ--MG4i4vTPwY5PVegavHsacXTEBPawq8H8PC3ba1vAfeQmZJ_leiXjmttg?key=bkM0eVRyUktIZk0wYXRNUHg2YmlIY3JnaFBmZ3ZB',
 cover: '/church-service.png',
 // Show only the illustration in the supplied 678 × 639 card.
@@ -2011,244 +2294,82 @@ coverViewBox: '11 39 631 394'
 }
 ];
 function renderAlbums() {
-$('phAlbumGrid').innerHTML = ALBUMS.map(album => {
+$('phAlbumGrid').innerHTML = ALBUMS.map((album, idx) => {
 const coverHtml = album.coverViewBox
-? `<svg width="100%" height="100%" viewBox="${album.coverViewBox}" role="img" aria-label="${escapeHtml(album.title)}" style="background:#e1f5d4">
+? `<svg width="100%" height="100%" viewBox="${album.coverViewBox}" role="img" aria-label="${escapeHtml(album.desc)}" style="background:#e1f5d4">
 <svg width="631" height="394" x="11" y="39" overflow="hidden"><image href="${escapeHtml(album.cover)}" x="-11" y="-39" width="678" height="639"/></svg>
 </svg>`
-: `<img src="${escapeHtml(album.cover)}" alt="${escapeHtml(album.title)}" loading="lazy">`;
-return `<a class="ph-album-card" href="${escapeHtml(album.url)}" target="_blank" rel="noopener noreferrer">
+: album.cover
+? `<img src="${escapeHtml(album.cover)}" alt="${escapeHtml(album.title)}" loading="lazy">`
+: `<span class="ph-album-icon"><svg class="ico" viewBox="0 0 24 24"><path d="M4 6h16a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM8.5 10.5a1.5 1.5 0 1 0 0 .01M21 15l-5-5-6 6-3-3-4 4"/></svg></span><span style="font-size:12px;">相簿封面 ${idx + 1}</span>`;
+const inner = `
 <div class="ph-album-cover">${coverHtml}</div>
 <div class="ph-album-head">
 <h3 class="ph-album-title">${escapeHtml(album.title)}</h3>
-<span class="ph-album-arrow">開啟 ↗</span>
+<span class="ph-album-arrow">${album.url ? '開啟 ↗' : '預留'}</span>
 </div>
-</a>`;
+<p class="ph-album-desc">${escapeHtml(album.desc)}</p>
+`;
+if (album.url) {
+return `<a class="ph-album-card" href="${escapeHtml(album.url)}" target="_blank" rel="noopener">${inner}</a>`;
+}
+return `<button type="button" class="ph-album-card" data-album-idx="${idx}">${inner}</button>`;
 }).join('');
+$('phAlbumGrid').querySelectorAll('button[data-album-idx]').forEach(btn => {
+btn.onclick = () => notify(`「${ALBUMS[Number(btn.dataset.albumIdx)].title}」尚未設定連結，之後提供網址即可直接開啟`);
+});
 }
 const VIDEOS = {
 featured: {
 title: '由於 Facebook 和 Line 廣告都太多了，所以設立自己的免費網站',
-youtubeId: 'fu5sbqyn7F8'
+subtitle: '主推精選影片（待填入 YouTube 影片 ID 即可直接嵌入播放）',
+youtubeId: ''
 },
 items: [
-{ title: '恐懼與市場需求：焦慮的經濟學', youtubeId: 'MHySJbIe_wo' },
-{ title: '如果說減肥對變有錢是有幫助', youtubeId: 'H7UFmr7TGH0' }
+{
+title: '精選影片 1',
+desc: '點擊上方播放器直接觀看，或前往 YouTube 開啟完整頁面。',
+youtubeId: 'MHySJbIe_wo'
+},
+{
+title: '精選影片 2',
+desc: '點擊上方播放器直接觀看，或前往 YouTube 開啟完整頁面。',
+youtubeId: 'H7UFmr7TGH0'
+},
+{
+title: '精選影片 3',
+desc: '點擊上方播放器直接觀看，或前往 YouTube 開啟完整頁面。',
+youtubeId: 'fu5sbqyn7F8'
+}
 ]
 };
-function renderVideoFrame(video) {
+function renderVideoFrame(video, isMini = false) {
+if (video.youtubeId) {
 return `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(video.youtubeId)}" title="${escapeHtml(video.title)}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`;
 }
+return `
+<div class="yt-slot">
+<span class="yt-play-badge ${isMini ? 'sm' : ''}">
+<svg class="ico" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor" stroke="none"/></svg>
+</span>
+<div class="yt-slot-title">${escapeHtml(video.title)}</div>
+${!isMini && video.subtitle ? `<div class="yt-slot-sub">${escapeHtml(video.subtitle)}</div>` : ''}
+</div>
+`;
+}
 function renderVideos() {
-$('ytFeatured').innerHTML = renderVideoFrame(VIDEOS.featured);
+$('ytFeatured').innerHTML = renderVideoFrame(VIDEOS.featured, false);
 $('ytMiniGrid').innerHTML = VIDEOS.items.map(item => `
 <article class="yt-mini-card">
-<div class="yt-frame">${renderVideoFrame(item)}</div>
+<div class="yt-frame">${renderVideoFrame(item, true)}</div>
 <div class="yt-mini-foot">
 <h3 class="yt-mini-title">${escapeHtml(item.title)}</h3>
-<a class="yt-mini-link" href="https://youtu.be/${encodeURIComponent(item.youtubeId)}" target="_blank" rel="noopener noreferrer">YouTube ↗</a>
+${item.youtubeId ? `<a class="yt-mini-link" href="https://youtu.be/${encodeURIComponent(item.youtubeId)}" target="_blank" rel="noopener">YouTube ↗</a>` : ''}
 </div>
+${item.desc ? `<p class="yt-mini-desc">${escapeHtml(item.desc)}</p>` : ''}
 </article>
 `).join('');
 }
-(() => {
-const tiles = Array.from(document.querySelectorAll('#gmGrid .gm-tile'));
-const startBtn = $('gmStartBtn');
-const gameStatus = $('gmStatus');
-const levelDisplay = $('gmLevelDisplay');
-const highscoreDisplay = $('gmHighscoreDisplay');
-const overDialog = $('gmOverDialog');
-const modalTitle = $('gmModalTitle');
-const modalDesc = $('gmModalDesc');
-const soundToggleBtn = $('gmSoundToggle');
-let sequence = [];
-let playerSequence = [];
-let level = 1;
-let highscore = Number(localStorage.getItem('neon_memory_highscore') || 0);
-let canClick = false;
-let isMuted = false;
-let seqInterval = null;
-let nextLevelTimer = null;
-highscoreDisplay.textContent = highscore;
-let audioCtx = null;
-function initAudio() {
-if (!audioCtx) {
-const Ctx = window.AudioContext || window.webkitAudioContext;
-if (Ctx) audioCtx = new Ctx();
-}
-if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
-}
-const tileFrequencies = [261.63, 293.66, 329.63, 349.23, 392.00, 440.00, 493.88, 523.25, 587.33];
-function playTone(freq, type = 'sine', duration = 0.25, vol = 0.15) {
-if (isMuted) return;
-initAudio();
-if (!audioCtx) return;
-try {
-const osc = audioCtx.createOscillator();
-const gain = audioCtx.createGain();
-osc.type = type;
-osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-gain.gain.setValueAtTime(vol, audioCtx.currentTime);
-gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
-osc.connect(gain);
-gain.connect(audioCtx.destination);
-osc.start();
-osc.stop(audioCtx.currentTime + duration);
-} catch {}
-}
-function playSound(type) {
-if (isMuted) return;
-initAudio();
-if (!audioCtx) return;
-try {
-const now = audioCtx.currentTime;
-if (type === 'start') {
-[523.25, 659.25, 783.99, 1046.50].forEach((f, idx) => {
-const o = audioCtx.createOscillator(), g = audioCtx.createGain();
-o.connect(g); g.connect(audioCtx.destination);
-o.frequency.setValueAtTime(f, now + idx * 0.08);
-g.gain.setValueAtTime(0.1, now + idx * 0.08);
-g.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.08 + 0.15);
-o.start(now + idx * 0.08); o.stop(now + idx * 0.08 + 0.15);
-});
-} else if (type === 'success') {
-[523.25, 659.25, 783.99].forEach(f => {
-const o = audioCtx.createOscillator(), g = audioCtx.createGain();
-o.connect(g); g.connect(audioCtx.destination);
-o.frequency.setValueAtTime(f, now);
-g.gain.setValueAtTime(0.1, now);
-g.gain.exponentialRampToValueAtTime(0.0001, now + 0.4);
-o.start(now); o.stop(now + 0.4);
-});
-} else if (type === 'gameover') {
-const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
-osc.connect(gain); gain.connect(audioCtx.destination);
-osc.type = 'sawtooth';
-osc.frequency.setValueAtTime(150, now);
-osc.frequency.exponentialRampToValueAtTime(60, now + 0.5);
-gain.gain.setValueAtTime(0.18, now);
-gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.5);
-osc.start(now); osc.stop(now + 0.5);
-}
-} catch {}
-}
-function flashTile(tile, cls) {
-tile.classList.add(cls);
-setTimeout(() => tile.classList.remove(cls), 300);
-}
-function stopTimers() {
-if (seqInterval) { clearInterval(seqInterval); seqInterval = null; }
-if (nextLevelTimer) { clearTimeout(nextLevelTimer); nextLevelTimer = null; }
-}
-pauseMiniGame = () => {
-stopTimers();
-canClick = false;
-startBtn.disabled = false;
-gameStatus.textContent = '點擊「開始遊戲」挑戰記憶力！';
-};
-function playSequence() {
-canClick = false;
-let i = 0;
-const speed = Math.max(250, 600 - Math.min(level * 25, 300));
-stopTimers();
-seqInterval = setInterval(() => {
-if (i < sequence.length) {
-const tileIndex = sequence[i];
-playTone(tileFrequencies[tileIndex], 'sine', 0.3, 0.2);
-flashTile(tiles[tileIndex], 'active');
-i++;
-} else {
-clearInterval(seqInterval);
-seqInterval = null;
-nextLevelTimer = setTimeout(() => {
-gameStatus.textContent = '輪到你囉！請照順序點擊';
-canClick = true;
-}, 300);
-}
-}, speed + 100);
-}
-function nextLevel() {
-playerSequence = [];
-levelDisplay.textContent = level;
-gameStatus.textContent = `請記住亮起順序…（第 ${level} 關）`;
-sequence.push(Math.floor(Math.random() * 9));
-playSequence();
-}
-function startGame() {
-initAudio();
-playSound('start');
-stopTimers();
-sequence = [];
-playerSequence = [];
-level = 1;
-levelDisplay.textContent = level;
-startBtn.disabled = true;
-nextLevel();
-}
-function gameOver() {
-canClick = false;
-stopTimers();
-startBtn.disabled = false;
-tiles.forEach(tile => {
-const idx = Number(tile.dataset.index);
-tile.classList.add(sequence.includes(idx) ? 'success' : 'wrong');
-});
-setTimeout(() => tiles.forEach(t => t.classList.remove('success', 'wrong')), 900);
-setTimeout(() => {
-modalTitle.textContent = '遊戲結束';
-modalDesc.textContent = `你在第 ${level} 關失誤了，目前最高紀錄：${highscore} 關。`;
-if (activeView === 'games') overDialog.showModal();
-}, 450);
-}
-function handleTilePick(index) {
-if (!canClick) return;
-const tile = tiles[index];
-if (!tile) return;
-playerSequence.push(index);
-playTone(tileFrequencies[index], 'sine', 0.25, 0.15);
-flashTile(tile, 'active');
-const curIdx = playerSequence.length - 1;
-if (playerSequence[curIdx] !== sequence[curIdx]) {
-playSound('gameover');
-gameOver();
-return;
-}
-if (playerSequence.length === sequence.length) {
-canClick = false;
-if (level > highscore) {
-highscore = level;
-try { localStorage.setItem('neon_memory_highscore', String(highscore)); } catch {}
-highscoreDisplay.textContent = highscore;
-}
-playSound('success');
-gameStatus.textContent = '太棒了！準備進入下一關…';
-level += 1;
-nextLevelTimer = setTimeout(nextLevel, 1100);
-}
-}
-tiles.forEach(tile => {
-tile.addEventListener('click', () => handleTilePick(Number(tile.dataset.index)));
-});
-document.addEventListener('keydown', e => {
-if (activeView !== 'games' || !canClick) return;
-if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
-if (e.key >= '1' && e.key <= '9') {
-handleTilePick(Number(e.key) - 1);
-}
-});
-soundToggleBtn.addEventListener('click', () => {
-initAudio();
-isMuted = !isMuted;
-soundToggleBtn.classList.toggle('muted', isMuted);
-$('gmSoundIcon').textContent = isMuted ? '🔇' : '🔊';
-$('gmSoundText').textContent = isMuted ? '已靜音' : '音效開';
-if (!isMuted) playTone(440, 'sine', 0.1, 0.1);
-});
-startBtn.addEventListener('click', startGame);
-$('gmCloseBtn').onclick = () => overDialog.close();
-$('gmDismissBtn').onclick = () => overDialog.close();
-$('gmRestartBtn').onclick = () => { overDialog.close(); startGame(); };
-})();
 let gbCachedMessages = [];
 (() => {
 const isLocalFile = location.protocol === 'file:';
@@ -3035,7 +3156,7 @@ searchBox.classList.remove('open');
 return;
 }
 const hits = [];
-getVisibleNavItems().forEach(item => {
+getVisibleNavItems().concat(gameLinks).forEach(item => {
 if (item.label.toLowerCase().includes(q) || (item.badge && item.badge.toLowerCase().includes(q))) {
 hits.push({
 title: item.label,
@@ -3570,7 +3691,7 @@ syncVerseFavoritesForAuth(true);
 const rawHash = location.hash.replace('#', '');
 if (rawHash.startsWith('p=') || rawHash.startsWith('interest&')) {
 switchView('interest', true);
-} else if (getVisibleNavItems().some(n => n.id === rawHash)) {
+} else if (getVisibleNavItems().concat(gameLinks).some(n => n.id === rawHash)) {
 switchView(rawHash);
 } else if (rawHash === 'admin') {
 switchView('home');
@@ -3593,13 +3714,15 @@ function initGuide() {
   const topics = [
     [/經文|首頁|聖經/, 'home', '哪裡可以看每日經文？', '首頁每天都有一節經文。想多讀一節，點「隨機換一節」就可以了。'],
     [/留言|意見|建議/, 'guestbook', '我想留言給站長', '到留言區選擇主題，寫下想說的話，稱呼可留空。完成驗證後，點「送出留言」。請勿公開個資。'],
-    [/唬爛|化裝舞會|化妝舞會|bcard/i, 'bcard', '', '到「唬爛王遊戲」看玩法，再按頁尾的「前往唬爛王遊戲」開啟遊戲。'],
-    [/遊戲|玩|方塊/, 'games', '有什麼小遊戲可以玩？', '試試「林間記憶方塊」！記住方塊亮起的順序，再照順序點一次。'],
+    [/唬爛|化裝舞會|化妝舞會|bcard/i, 'bcard', '', '到「唬爛王」看玩法，按上方「進入遊戲」即可另開分頁遊玩。'],
+    [/海島飛行|海島|穿環|金環|skyloop|3D飛行/i, 'skyloop', '海島飛行怎麼玩？', '跟著箭頭飛過 12 道金環。方向鍵或拖曳調整方向，按住空白鍵或雙指按住加速。'],
+    [/遊戲集合|有什麼.*遊戲|有哪些.*遊戲|^遊戲$|^玩$/i, 'games', '有什麼小遊戲可以玩？', '遊戲集合裡有唬爛王、海島飛行和月光郵差。點卡片進入遊戲，或展開卡片下方的玩法說明。'],
+    [/月光郵差|moonpost/i, 'moonpost', '', '「月光郵差」限時 60 秒，拖曳或用方向鍵收信，衝刺可撞破浮雷。'],
     [/行事曆|行程|日曆/, 'calendar', '怎麼新增行程？', '先登入，再到行事曆選取日期，填寫行程並儲存。只有你能看到自己的行程。'],
     [/電影|片單|yts/i, 'yts-api', '', '到 YTS API 搜尋片名，點電影海報查看詳情。登入後可以收藏電影。'],
     [/利息|貸款|房貸/, 'interest', '', '在「利息計算」選擇貸款類型，輸入金額、利率與期限，就能查看還款明細。'],
     [/影片|youtube/i, 'youtube', '', '到「影片分享」選一支精選影片來看。'],
-    [/照片|相簿/, 'photos', '', '在「照片分享」點選相簿，就能前往 Google 相簿查看照片。'],
+    [/照片|相簿/, 'photos', '', '「照片分享」裡有相簿列表，照片還在整理中。'],
     [/研究|文章/, 'research', '', '在個人研究可搜尋報告、閱讀全文，也可前往 Blogger 查詢原文。'],
     [/小羊/, null, '', '點右下角的「問小羊」就能詢問網站操作。'],
     [/登入|帳號|密碼|註冊|會員/, 'login', '', '按右上角「登入」並完成驗證。開通帳號或重設密碼請洽站長，請勿在聊天或留言區提供密碼。'],
@@ -3693,7 +3816,7 @@ function initGuide() {
   $('guideClear').onclick = resetGuide;
   function addDestination(reply, page) {
     const login = page === 'login' && !currentUser;
-    const target = NAV_ITEMS.find(item => item.id === page);
+    const target = NAV_ITEMS.concat(gameLinks).find(item => item.id === page);
     if (login || target) {
       const link = document.createElement('button');
       link.textContent = login ? '前往登入 →' : '前往' + target.label + ' →';
@@ -3702,7 +3825,7 @@ function initGuide() {
         if (login) openLoginModal();
         else {
           switchView(target.id);
-          window.scrollTo(0, 0);
+          if (activeView !== 'games') window.scrollTo(0, 0);
         }
       };
       reply.append(link);

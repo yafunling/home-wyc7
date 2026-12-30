@@ -7,7 +7,9 @@
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
-    "run_worker_first": ["/api/*"]
+    "run_worker_first": [
+      "/api/*"
+    ]
   },
   "d1_databases": [
     {
@@ -17,7 +19,14 @@
     }
   ],
   "ratelimits": [
-    { "name": "GUIDE_LIMIT", "namespace_id": "73102", "simple": { "limit": 10, "period": 60 } }
+    {
+      "name": "GUIDE_LIMIT",
+      "namespace_id": "73102",
+      "simple": {
+        "limit": 10,
+        "period": 60
+      }
+    }
   ],
   "vars": {
     "GEMINI_MODEL": "gemini-3.1-flash-lite",
@@ -37,5 +46,10 @@
       "head_sampling_rate": 0.1,
       "persist": true
     }
+  },
+  "triggers": {
+    "crons": [
+      "30 20 * * *"
+    ]
   }
 }

@@ -6,8 +6,9 @@
 <meta name="theme-color" content="#f7f6ef">
 <title>阿揚世界</title>
 <link id="siteIcon" rel="icon" href="logo-light.png" type="image/png">
-<link rel=stylesheet href="assets/style.css?v=media1">
+<link rel=stylesheet href="assets/style.css?v=cards3-weather3">
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onTurnstileApiLoad&render=explicit" async defer></script>
+<link rel="stylesheet" href="assets/bcard-android-110.css?v=fold1">
 </head>
 <body>
 <!-- ==================== TOP BAR ==================== -->
@@ -147,6 +148,36 @@
 <div class="event-list" id="calEventList"></div>
 </div>
 </div>
+<section class="cal-weather" aria-label="今日每三小時天氣預報">
+  <div class="cw-head">
+    <strong>今日天氣</strong>
+    <select id="cwPlace" aria-label="預報地點"></select>
+    <span id="cwSummary" role="status"></span>
+    <a id="cwOfficial" hidden target="_blank" rel="noopener noreferrer">中央氣象署</a>
+    <a id="cwBackup" hidden href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">* Open-Meteo</a>
+    <button type="button" class="pill-btn" id="cwRefresh">更新</button>
+  </div>
+  <div id="cwHours" tabindex="0" aria-label="07:00 至 19:00 每三小時預報"></div>
+</section>
+<section id="stockPanel" style="margin-top:16px" hidden aria-label="股票行事曆">
+ <form id="watchForm" class="stock-line">
+ <label for="watchCode"><strong>追蹤股票行事曆</strong></label>
+ <input id="watchCode" autocomplete="off" autocapitalize="characters" spellcheck="false" pattern="[0-9]{4}|[A-Za-z]{1,6}([.\-][A-Za-z]{1,2})?" maxlength="9" required placeholder="2317、AAPL、NVDA" title="請輸入四位數台股代碼或美股代碼，例如 BRK.B">
+ <button class="pill-btn primary" type="submit">＋ 加入追蹤</button>
+ </form>
+ <small>美股可輸入 AAPL、NVDA 或 BRK.B 等代碼。財報、除息及股息發放採美國日期，預估財報日可能調整。台灣上市、上櫃公司 · 財報與法說會、除權息、股息發放、每月營收。財報董事會為預計審議日。月營收若無公告時間，會標示首次查得日。</small>
+ <div id="stockNote" role="status"></div>
+ <div id="watchList"></div>
+ <div id="watchStatus"></div>
+ <div class="stock-line"><strong>近期事件</strong><div id="stockNext"></div></div>
+ <details><summary id="stockSummary">股票訂閱設定</summary>
+ <form id="stockForm">
+ <fieldset><legend>所有追蹤公司 · 行事曆內提醒</legend><label><input type="checkbox" name="days" value="1">前 1 天</label><label><input type="checkbox" name="days" value="3">前 3 天</label><label><input type="checkbox" name="days" value="7">前 7 天</label></fieldset>
+ <div class="stock-line"><button type="submit" class="pill-btn primary">儲存設定</button>
+ <button type="button" class="pill-btn" id="stockSync">立即同步</button>
+ <small id="stockTime"></small></div>
+ </form></details>
+</section>
 </section>
 <!-- VIEW 3: 利息計算（整合自 利息實驗室，統一紙感松林風格） -->
 <section class="view" id="view-interest">
@@ -486,9 +517,10 @@
 <div class="ph-hero-info">
 <div class="eyebrow">GALLERY · 珍惜回憶與生活影像</div>
 <h2>照片分享</h2>
-<p>珍藏旅途風景、生活點滴與教會義工服務的美好時刻。點擊下方相簿卡片即可開啟完整相簿。</p>
+<p>珍藏旅途風景、生活點滴與教會義工服務的美好時刻。點擊下方相簿卡片即可開啟完整相簿，日後也將依需求區分公開與會員限定權限。</p>
 <div class="plan-tags">
 <span class="plan-tag">Google Photos 相簿</span>
+<span class="plan-tag">公開／會員分級</span>
 </div>
 </div>
 <div class="ph-hero-media">
@@ -503,7 +535,7 @@
 <div class="yt-hero-info">
 <div class="eyebrow">VIDEO CHANNEL · @WYC725</div>
 <h2>影片分享</h2>
-<p>分享阿揚的 AI 工具實作、生活紀錄與日常觀察。點選影片即可觀看，也歡迎訂閱 YouTube 頻道一起交流！</p>
+<p>分享阿揚的 AI 工具實作、生活紀錄與日常觀察。這裡精選頻道代表影片，右側可直接觀看主推內容，也歡迎訂閱 YouTube 頻道一起交流！</p>
 <div class="yt-actions">
 <a class="pill-btn primary yt-link-btn" href="https://www.youtube.com/@wyc725" target="_blank" rel="noopener">
 <svg class="ico" viewBox="0 0 24 24"><path d="M3 8a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3zM10 9.5l5 2.5-5 2.5z"/></svg>
@@ -517,61 +549,112 @@
 <hr class="yt-divider">
 <div class="yt-grid" id="ytMiniGrid"></div>
 </section>
-<section class="view" id="view-games">
-<div class="heading-row">
+<section class="view" id="view-games" aria-labelledby="games-title">
+<div class="heading-row"><div><div class="eyebrow">GAMES</div><h1 id="games-title">遊戲集合</h1></div>
+</div>
+<div class="game-grid">
+<article id="game-bcard" aria-labelledby="bcard-title">
+<a class="game-launch" href="https://yafunling.github.io/bcard-play/" target="_blank" rel="noopener noreferrer">
+<div><span class="mp-label">化裝舞會 · 角色卡牌</span>
+<h2 id="bcard-title">唬爛王</h2>
+<p>暗中換牌，猜透對手的身分，靠虛張聲勢贏得金幣。</p>
+<span class="mp-play">進入遊戲　↗</span></div>
+<figure><img src="assets/bcard.png" width="666" height="580" alt="戴著王冠的獅子、華服白貓與小丑狐狸三張角色牌"></figure>
+</a>
+<details class="mp-guide"><summary>唬爛王玩法說明</summary>
+<p class="sky-note">這是我用 Codex 學習 Vibe Coding 時製作的練習作品，僅供學習與交流，無商業用途。遊戲玩法取材自桌遊《化裝舞會》，原作的規則與設計權利歸原發行商及相關權利人所有。</p>
+<p class="bluff-opening">每人帶著 6 枚金幣入場。先記住桌上的角色牌，再把牌蓋上。開場前四次行動都要盲換，之後每回合從以下三種行動中選一種。</p>
+<div class="mp-rules">
+<div><span>01</span><div><h3>盲換</h3><p>拿起自己的牌和另一張蓋著的牌，不看牌面，偷偷決定要交換，還是原樣放回。</p></div></div>
+<div><span>02</span><div><h3>查看自己的牌</h3><p>偷偷看一眼自己的身分。看完就結束這回合，得等下次才能宣布身分。</p></div></div>
+<div><span>03</span><div><h3>宣布身分</h3><p>喊出你想使用的角色。即使手上沒有那張牌，只要沒人跟喊，就能直接發動能力。</p></div></div>
+</div>
+<div class="mp-controls">
+<div><h3>兩個人都喊國王，誰拿錢？</h3>
+<dl><dt>跟喊</dt><dd>有人跟喊時，所有喊出相同身分的人一起亮牌。</dd>
+<dt>一人猜對</dt><dd>你和狐狸都喊國王，只有狐狸翻出國王。牠領 2 枚金幣，你繳 1 枚給法院。</dd>
+<dt>都猜錯</dt><dd>兩人各罰 1 枚金幣，誰也領不到錢。</dd></dl></div>
+<div><h3>怎麼獲勝？</h3>
+<dl><dt>集滿金幣</dt><dd>最先集滿 <strong>13 枚金幣</strong>的人獲勝。</dd>
+<dt>有人破產</dt><dd>遊戲立即結束，金幣最多的人獲勝。</dd>
+<dt>騙徒能力</dt><dd>擁有至少 <strong>10 枚金幣</strong>時，成功發動「騙徒」的能力就能直接獲勝。</dd></dl></div>
+</div>
+</details>
+<details class="mp-guide bcard-download">
+<summary>Android 版下載</summary>
+<div class="bcard-install">
+<img src="assets/bcard-android-110.png" width="171" height="171" loading="lazy" alt="掃描 QR Code 下載唬爛王 Android 版 APK">
+<p>多人連線測試版 v1.1.0 · 76 MB</p>
+<p>用 Android 手機掃描 QR Code，或點下方按鈕下載。</p>
+<a class="mp-play" href="https://bcard-apk.wyc7.workers.dev/Bcard-Multiplayer-1.1.0-debug.apk">下載 APK ↓</a>
+</div>
+</details>
+</article>
+<article id="game-skyloop" aria-labelledby="skyloop-title">
+<a class="game-launch" href="/skyloop/">
+<div><span class="mp-label">SKYLOOP · 12 道金環</span>
+<h2 id="skyloop-title">海島飛行</h2>
+<p>跟著箭頭穿梭在海島上空，挑戰全中滿分 2,100 分。</p>
+<span class="mp-play">進入遊戲　→</span></div>
+<figure><img src="/skyloop/flight.png" alt="海島飛行遊戲畫面，駕駛飛機對準海面上方的金環"></figure>
+</a>
+<details class="mp-guide"><summary>海島飛行玩法說明</summary>
+<p class="sky-note">需要支援 WebGPU 的裝置和瀏覽器。若無法啟動，請確認已開啟圖形加速，或改用支援 WebGPU 的 Chrome 或 Edge。</p>
+<div class="mp-rules">
+<div><span>01</span><div><h3>跟著箭頭飛</h3><p>飛機會自動前進。看畫面下方的箭頭，調整高度和左右位置。</p></div></div>
+<div><span>02</span><div><h3>對準就放手</h3><p>看到「已對準」就放開方向鍵或手指，讓飛機滑過金環中心。飛機有慣性，靠近時記得小幅調整。</p></div></div>
+<div><span>03</span><div><h3>連續穿環加分</h3><p>第一環得 100 分，連續命中每環多 20 分，單環最高 200 分。漏掉金環會中斷連擊，仍可繼續飛到終點。</p></div></div>
+</div>
+<div class="mp-controls">
+<div><h3><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v4m-5 0h10"/></svg>電腦操作</h3>
+<dl><dt>起飛</dt><dd>按 <kbd>空白鍵</kbd> 或點「開始飛行」</dd>
+<dt>方向</dt><dd>方向鍵、<kbd>WASD</kbd> 或按住滑鼠拖曳</dd>
+<dt>加速</dt><dd>按住 <kbd>空白鍵</kbd></dd>
+<dt>暫停</dt><dd>按 <kbd>P</kbd> 或 <kbd>Esc</kbd>，再按一次繼續</dd>
+<dt>其他</dt><dd><kbd>R</kbd> 重飛　<kbd>M</kbd> 切換音效</dd></dl></div>
+<div class="mp-touch"><h3><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M11 18h2"/></svg>手機操作</h3>
+<dl><dt>起飛</dt><dd>點「開始飛行」</dd>
+<dt>方向</dt><dd>單指按住畫面，以落指處為中心拖曳，放開回穩</dd>
+<dt>加速</dt><dd>兩指同時按住畫面</dd>
+<dt>暫停</dt><dd>點右上角暫停鍵，再點「繼續飛行」</dd>
+<dt>重飛</dt><dd>暫停後點「重新開始」</dd></dl></div>
+</div></details>
+</article>
+<article id="game-moonpost" aria-labelledby="moonpost-title">
+<a class="game-launch" href="/moonpost/">
 <div>
-<div class="eyebrow">MINI GAMES · 益智小遊戲</div>
-<h1>網頁小遊戲</h1>
+<span class="mp-label">MOONPOST · 60 秒挑戰</span>
+<h2 id="moonpost-title">月光郵差</h2>
+<p>駕著飛船收集信件，抓準時機衝刺撞破浮雷！</p>
+<span class="mp-play">進入遊戲　→</span>
 </div>
-<span class="meta-date">林間記憶方塊 · 專注力挑戰</span>
+<figure><img src="/moonpost/flight.png" width="1120" height="700" alt="月光郵差遊戲畫面，飛船在夜空中收集信件"></figure>
+</a>
+<details class="mp-guide"><summary>月光郵差玩法說明</summary>
+<p class="sky-note">需要支援 WebGL 2 的瀏覽器。手機建議橫向遊玩，方便一手控制飛船、另一手點按衝刺。</p>
+<div class="mp-rules">
+<div><span>01</span><div><h3>飛滿 60 秒</h3><p>出發時有 3 顆心。撞上浮雷會失去 1 顆心，時間到時還有心就過關。</p></div></div>
+<div><span>02</span><div><h3>連續收信</h3><p>每封信基本分 100 分。每連收 4 封，倍率升一級，最高 5 倍。漏信或受傷會中斷連擊。</p></div></div>
+<div><span>03</span><div><h3>衝刺破雷</h3><p>浮雷靠近時衝刺，撞破一顆可得 250 分。每次衝刺後要等 2 秒才能再用。</p></div></div>
 </div>
-<div class="gm-shell">
-<div class="gm-card">
-<div class="gm-card-head">
-<div>
-<div class="eyebrow">MEMORY TILES</div>
-<h2>記憶方塊</h2>
+<div class="mp-controls">
+<div><h3><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v4m-5 0h10"/></svg>電腦操作</h3>
+<dl>
+<dt>開始</dt><dd>按 <kbd>空白鍵</kbd> 或點「開始飛行」</dd>
+<dt>移動</dt><dd>用方向鍵、<kbd>WASD</kbd> 或滑鼠拖曳</dd>
+<dt>衝刺</dt><dd>飛行中按 <kbd>空白鍵</kbd></dd>
+<dt>暫停</dt><dd>按 <kbd>Esc</kbd> 或 <kbd>P</kbd>，再按一次繼續</dd>
+</dl></div>
+<div class="mp-touch"><h3><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M11 18h2"/></svg>手機操作</h3>
+<dl>
+<dt>開始</dt><dd>建議橫拿手機，點「開始飛行」</dd>
+<dt>移動</dt><dd>在遊戲區按住拖曳，不必按在飛船上</dd>
+<dt>衝刺</dt><dd>點右下角的「衝刺」</dd>
+<dt>暫停</dt><dd>點右上角的暫停鍵，再點「繼續飛行」</dd>
+</dl></div>
 </div>
-<button type="button" id="gmSoundToggle" class="gm-sound-btn" title="切換音效">
-<span id="gmSoundIcon">🔊</span>
-<span id="gmSoundText">音效開</span>
-</button>
-</div>
-<div id="gmStatus" class="gm-status" role="status">點擊「開始遊戲」挑戰記憶力！</div>
-<div class="gm-grid" id="gmGrid" role="group" aria-label="記憶方塊 3x3 遊戲盤">
-<button type="button" class="gm-tile" data-index="0" aria-label="方塊 1">1</button>
-<button type="button" class="gm-tile" data-index="1" aria-label="方塊 2">2</button>
-<button type="button" class="gm-tile" data-index="2" aria-label="方塊 3">3</button>
-<button type="button" class="gm-tile" data-index="3" aria-label="方塊 4">4</button>
-<button type="button" class="gm-tile" data-index="4" aria-label="方塊 5">5</button>
-<button type="button" class="gm-tile" data-index="5" aria-label="方塊 6">6</button>
-<button type="button" class="gm-tile" data-index="6" aria-label="方塊 7">7</button>
-<button type="button" class="gm-tile" data-index="7" aria-label="方塊 8">8</button>
-<button type="button" class="gm-tile" data-index="8" aria-label="方塊 9">9</button>
-</div>
-<button type="button" id="gmStartBtn" class="gm-start-btn">開始遊戲</button>
-</div>
-<div class="gm-side">
-<div class="gm-stats">
-<div class="gm-stat-card">
-<span class="gm-stat-label">目前關卡</span>
-<span id="gmLevelDisplay" class="gm-stat-val">1</span>
-</div>
-<div class="gm-stat-card">
-<span class="gm-stat-label">最高紀錄</span>
-<span id="gmHighscoreDisplay" class="gm-stat-val">0</span>
-</div>
-</div>
-<div class="gm-guide">
-<div class="eyebrow">HOW TO PLAY</div>
-<h3>玩法說明</h3>
-<ul>
-<li>每關會多亮起 1 個方塊，並伴隨 9 個不同音階提示。</li>
-<li>等演示結束後，依序點擊方塊（桌機也可用數字鍵 <b>1–9</b>）。</li>
-<li>關卡越高速度越快，最高紀錄會自動保存於此瀏覽器。</li>
-</ul>
-</div>
-</div>
+</details>
+</article>
 </div>
 </section>
 <section class="view" id="view-guestbook">
@@ -642,33 +725,6 @@
 </div>
 </div>
 </div>
-</section>
-<!-- VIEW: 唬爛王遊戲 -->
-<section class="view" id="view-bcard" aria-labelledby="bcard-title">
-  <article class="ball-intro">
-    <header>
-      <div>
-        <div class="eyebrow">遊戲介紹</div>
-        <h1 id="bcard-title">唬爛王遊戲</h1>
-        <h2>「我是國王！」你敢跟喊嗎？</h2>
-        <p>明明記得自己拿到國王，隔壁的狐狸卻剛剛動過你的牌。牠真的換走了國王，還是只想讓你懷疑自己？</p>
-        <p class="ball-note">這是我用 Codex 學習 Vibe Coding 時製作的練習作品，僅供學習與交流，無商業用途。遊戲玩法取材自桌遊《化裝舞會》，原作的規則與設計權利歸原發行商及相關權利人所有。</p>
-      </div>
-      <img src="assets/bcard.png" width="666" height="580" alt="戴著王冠的獅子、華服白貓與小丑狐狸三張角色牌">
-    </header>
-    <h2>怎麼玩？</h2>
-    <p>每人帶著 6 枚金幣入場。先記住桌上的角色牌，蓋牌後，開場的前四次行動都要盲換。接著，輪到你時，從以下三種行動選一種。</p>
-    <ol>
-      <li><h3>盲換</h3>拿起自己和另一張蓋著的牌，不看牌面，偷偷決定要交換，還是原樣放回。</li>
-      <li><h3>查看自己的牌</h3>偷偷看一眼自己的身分。看完就結束這回合，得等下次才有機會宣布。</li>
-      <li><h3>宣布身分</h3>喊出你想使用的角色。即使手上沒有那張牌，只要沒人跟喊，就能直接發動能力。</li>
-    </ol>
-    <h2>兩個人都說自己是國王，誰拿錢？</h2>
-    <p>有人跟喊時，所有喊出同一身分的人一起亮牌。假設你喊國王，狐狸也跟喊，結果只有狐狸翻出國王，牠就能領 2 枚金幣，你則要繳 1 枚給法院。若兩人都猜錯，就各罰 1 枚，誰也領不到錢。</p>
-    <h2>怎麼獲勝？</h2>
-    <p>率先集滿 <strong>13 枚金幣</strong>就贏了。若有人破產，則由金幣最多的人獲勝。還有一條捷徑，當你有至少 10 枚金幣，成功發動「騙徒」的能力就能直接獲勝。</p>
-    <footer><a href="https://yafunling.github.io/bcard-play/" target="_blank" rel="noopener noreferrer">前往唬爛王遊戲 <span aria-hidden="true">↗</span></a></footer>
-  </article>
 </section>
 <!-- VIEW: YTS API (映格 CINEPICK) -->
 <section class="view" id="view-yts-api">
@@ -1115,18 +1171,6 @@
 </div>
 </form>
 </dialog>
-<!-- ==================== DIALOG: 遊戲結束 ==================== -->
-<dialog id="gmOverDialog">
-<div class="dlg-head">
-<h3 id="gmModalTitle">遊戲結束</h3>
-<button class="arrow-btn" id="gmCloseBtn" aria-label="關閉">×</button>
-</div>
-<p id="gmModalDesc" style="margin:0 0 18px;font-size:14.5px;line-height:1.7;color:var(--text-muted);"></p>
-<div class="dlg-actions">
-<button type="button" class="pill-btn" id="gmDismissBtn">先休息一下</button>
-<button type="button" class="pill-btn primary" id="gmRestartBtn">再試一次</button>
-</div>
-</dialog>
 <!-- ==================== DIALOG: 電影詳情 (YTS API) ==================== -->
 <dialog id="ytsDialog" class="yts-dialog">
   <div class="dlg-head">
@@ -1162,6 +1206,6 @@
     <small id="guideNotice">問題與最近三輪對話會傳給 Gemini，請勿輸入個資。</small>
   </form>
 </aside>
-<script src="assets/app.js?v=media1"></script>
+<script src="assets/app.js?v=cards2-weather3"></script>
 </body>
 </html>

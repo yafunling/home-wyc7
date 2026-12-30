@@ -109,3 +109,22 @@ CREATE TABLE IF NOT EXISTS guide_daily (
   used INTEGER NOT NULL CHECK (used BETWEEN 1 AND 50),
   PRIMARY KEY (day, ip_hash)
 );
+
+CREATE TABLE IF NOT EXISTS stock_events (
+  symbol TEXT NOT NULL, kind TEXT NOT NULL, period TEXT NOT NULL,
+  day TEXT NOT NULL, title TEXT NOT NULL, source TEXT NOT NULL,
+  PRIMARY KEY(symbol,kind,period)
+);
+CREATE TABLE IF NOT EXISTS stock_preferences (
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  symbol TEXT NOT NULL, settings TEXT NOT NULL, PRIMARY KEY(user_id,symbol)
+);
+CREATE TABLE IF NOT EXISTS stock_sync (
+  symbol TEXT PRIMARY KEY, started INTEGER NOT NULL, checked INTEGER, status TEXT
+);
+
+CREATE TABLE IF NOT EXISTS stock_feeds (
+  feed TEXT PRIMARY KEY,
+  payload TEXT NOT NULL,
+  checked INTEGER NOT NULL
+);

@@ -1,3 +1,6 @@
+import { calendarWeather } from './weather.js';
+import {refreshUS} from './us-stocks.js';
+import { watch, stocks, syncStocks, saveStocks } from './stocks.js';
 const ALLOWED_TOPICS = new Set(['一般交流', '讀經心得', '理財與試算', '網站建議']);
 const ALLOWED_ROLES = new Set(['admin', 'member']);
 const ALLOWED_CAL_COLORS = new Set(['pine', 'terra', 'gold', 'slate']);
@@ -366,14 +369,15 @@ async function requireAdmin(request, env) {
 // Only public navigation metadata is sent to Gemini. Never include session or D1 data.
 const GUIDE_PAGES = {
   home: '首頁「每日經文」可看一週經文日曆、複製經文、隨機換一節。登入後可收藏經文、從「我的收藏」查看或移除，最多500節。',
-  calendar: '行事曆需登入，僅本人可見。切換月份、選日期、按「新增行程」，填標題、起訖日期和時間（可選全天）、選顏色後儲存。跨日可快速選 2、3 或 7 天，也能自訂日期。可編輯或刪除。',
+  calendar: '行事曆需登入，僅本人可見。切換月份、選日期、按「新增行程」，填標題、起訖日期和時間（可選全天）、選顏色後儲存。跨日可快速選 2、3 或 7 天，也能自訂日期。可編輯或刪除。輸入美股代碼如 AAPL、NVDA 或 BRK.B 可追蹤財報、除息及股息發放日。美股依美國日期顯示，預估日期會標示。輸入四位數上市或上櫃股票代碼追蹤財報董事會、財報法說會、月營收、除權息及股息發放日期。展開公司下方的「顯示項目」可個別設定。月營收無發布時間時會標明首次查得日。',
   interest: '利息計算免登入。選貸款類型、輸入本金、利率、期限，查看還款圖表、APR、年度和逐月明細，可匯出CSV、分享試算連結。也有股票質押維持率壓力測試與名詞速查。',
   research: '個人研究可搜尋並閱讀阿揚獨立研究全文，點原文或前往 Blogger 查詢可開啟部落格，閱讀報告後可點觀看影片。',
   photos: '照片分享可點選珍惜回憶或教會活動與義工服務，前往 Google 相簿查看照片。沒有訪客上傳功能。',
   youtube: '影片分享可直接觀看精選影片，也能前往 YouTube 頻道。',
-  games: '網頁小遊戲「林間記憶方塊」按「開始遊戲」，記下3×3方塊亮起順序再依序按，電腦可用數字鍵1到9。最高分存在本機。',
+  skyloop: '海島飛行 Skyloop 是 WebGPU 3D 飛行遊戲。按進入遊戲再開始飛行，用方向鍵、WASD 或拖曳對準 12 道金環，按住空白鍵或雙指按住加速。',
+  games: '「遊戲集合」有月光郵差、海島飛行和唬爛王。選擇月光郵差，按「進入遊戲」再按「開始飛行」。60 秒內收信躲浮雷，用方向鍵、WASD 或拖曳移動，空白鍵或觸控右下角衝刺。',
   guestbook: '留言區免登入，稱呼選填，選一般交流、讀經心得、理財與試算或網站建議，寫1到1000字，通過驗證按「送出留言」。公開可見，不要留個資。可篩選主題、載入更多。同IP每分鐘最多3則。',
-  bcard: '唬爛王遊戲介紹盲換、查看與宣布身分的規則。按頁尾的「前往唬爛王遊戲」另開遊戲。',
+  bcard: '「唬爛王」介紹盲換、查看與宣布身分的規則。按上方「進入遊戲」即可另開分頁遊玩。',
   'yts-api': 'YTS API 電影頁可用片名或IMDb編號搜尋、篩選、看詳情。登入可加入我的收藏、查看或移除，最多500部。不提供站內電影播放。',
   login: '右上角登入，使用既有帳密並完成驗證。沒有自助註冊或忘記密碼功能，請洽站長開通或重設。管理後台僅管理員能管理帳號、留言、經文及查看統計。'
 };
@@ -485,11 +489,22 @@ async function chatWithGuide(request, env, exchange) {
 }
 
 export default {
+  async scheduled(controller, env) {
+    // Cloudflare uses UTC. Ignore old triggers during propagation.
+    if (controller.cron !== '30 20 * * *') return;
+    try {
+      await syncStocks(env.DB);
+    } finally {
+      await refreshUS(env.DB, -1, null, true);
+    }
+  },
   async fetch(request, env) {
     const url = new URL(request.url);
 
     if (url.pathname === '/api/guide/pass') return chatWithGuide(request, env, true);
     if (url.pathname === '/api/guide') return chatWithGuide(request, env, false);
+
+    if (url.pathname === '/api/calendar/weather') return calendarWeather(request);
 
     if (url.pathname === '/api/health') {
       return jsonResponse({
@@ -1004,6 +1019,23 @@ export default {
       }
     }
 
+    if (url.pathname === '/api/calendar/stocks' && request.method === 'POST') {
+      const auth = await requireUser(request, env);
+      if (auth.error) return auth.error;
+      if (request.headers.get('Origin') !== url.origin) return jsonResponse({error:'來源錯誤'},403);
+      const parsed = await readJsonBody(request);
+      if (parsed.error) return parsed.error;
+      let refreshed;
+      if (parsed.body?.action) {
+        const error = await watch(env.DB,auth.user,parsed.body);
+        if (error) return jsonResponse({error},400);
+      } else if (parsed.body?.sync === true) {
+        const updated=await refreshUS(env.DB,2,auth.user.id);
+        refreshed=await syncStocks(env.DB)||updated;
+      }
+      else if (!await saveStocks(env.DB,auth.user,parsed.body)) return jsonResponse({error:'設定格式錯誤'},400);
+      return jsonResponse({stock:await stocks(env.DB,auth.user),refreshed});
+    }
     if (url.pathname === '/api/calendar/events') {
       const auth = await requireUser(request, env);
       if (auth.error) return auth.error;
@@ -1016,7 +1048,7 @@ export default {
             )
             .bind(auth.user.id)
             .all();
-          return jsonResponse({ events: res.results || [] });
+          return jsonResponse({ events: res.results || [], stock: await stocks(env.DB,auth.user).catch(() => null) });
         }
 
         if (request.method === 'POST') {

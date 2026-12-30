@@ -1,0 +1,693 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Skyloop ｜ 海島飛行</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#479edb;color:white;font:600 16px "Segoe UI","Microsoft JhengHei",sans-serif;user-select:none;overflow:hidden;touch-action:none}
+[hidden]{display:none!important}
+canvas{display:block;width:100vw;height:100dvh;touch-action:none}
+main{position:fixed;inset:0;pointer-events:none;--edge:clamp(18px,3vw,48px);background:linear-gradient(#12447625,transparent 20%, transparent 72%,#003d664d)}
+header,.row,button,.brand,.readout{display:flex;align-items:center}
+header{position:absolute;top:var(--edge);left:var(--edge);right:var(--edge);justify-content:space-between}
+.brand{font:bold italic clamp(22px,2.25vw,40px) Arial,sans-serif;letter-spacing:-1.6px;filter:drop-shadow(0 3px 2px #004b8338);gap:8px}
+.brand svg{width:1.65em;height:1.22em}
+svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+button{pointer-events:auto;cursor:pointer;border:0;justify-content:center;color:inherit;font:inherit;transition:transform .16s,filter .16s}
+button:hover{filter:brightness(1.1);transform:translateY(-2px)}
+button:active{transform:translateY(2px)}
+button:focus-visible{outline:3px solid white;outline-offset:4px}
+.glass{background:#0a315aab;box-shadow:inset 0 0 0 1px #ffffff50,0 4px 12px #06467619;border-radius:60px;backdrop-filter:blur(8px)}
+.stats{gap:15px;position:absolute;left:50%;transform:translateX(-50%);padding:11px 23px;font:800 22px 'Segoe UI',sans-serif;font-variant-numeric:tabular-nums}
+.stats span{display:flex;align-items:center;gap:9px;white-space:nowrap}
+.stats i{height:22px;width:1px;background:#ffffff47}
+.stats small{font-size:16px;color:#d3ecff}
+.ring{width:23px;height:23px;border-radius:50%;border:5px solid #ffdb45;box-shadow:0 2px #d87d05,inset 0 2px #d87d05}
+.tools{gap:10px}
+.tools button{height:48px;width:48px}
+.readout{position:absolute;bottom:var(--edge);text-shadow:0 2px 5px #02365aa8;gap:9px;align-items:baseline;line-height:1}
+.readout strong{font:bold italic clamp(30px,3vw,54px) Arial}
+.readout span{font-size:13px;letter-spacing:1px}
+.readout svg{align-self:center;width:28px;height:28px;filter:drop-shadow(0 2px 3px #15426359)}
+.speed{left:var(--edge)}.height{right:var(--edge)}
+#menu{position:absolute;bottom:4%;left:50%;transform:translateX(-50%);text-align:center;white-space:nowrap}
+.primary{margin:auto;background:linear-gradient(#ffe767,#ffc32a);box-shadow:inset 0 2px #fff6a8,0 5px #e68d0a,0 9px 22px #15396755;color:#102e4a;border-radius:60px;padding:0 38px;height:clamp(46px,7vh,66px);font-size:clamp(18px,2.5vh,24px);font-weight:900;letter-spacing:2px;gap:14px}
+.primary svg{width:19px;fill:#102e4a;stroke:none}
+.help{justify-content:center;margin:clamp(12px,2.3vh,25px) auto 0;gap:10px;font-size:14px;text-shadow:0 1px 4px #113d60}
+kbd{font:bold 12px 'Segoe UI';padding:3px 6px;border:1px solid #ffffffa3;background:#10335159;border-radius:5px}
+.help b{opacity:.6;margin:0 5px}
+#notice,#guide,#loading{position:absolute;left:50%;top:18%;transform:translateX(-50%);text-align:center;font-size:22px;padding:9px 20px;white-space:nowrap}
+#guide{top:auto;bottom:6%;font-size:16px}
+#notice{font:bold italic 34px Arial,'Microsoft JhengHei';text-shadow:0 2px 6px #00507c}
+#loading{top:42%;white-space:normal;min-width:260px;max-width:90vw;max-height:50vh;overflow:auto;pointer-events:auto;font-size:16px;border-radius:16px}
+#overlay{position:absolute;inset:0;background:#06244869;display:grid;place-items:center;pointer-events:auto}
+.sheet{width:min(380px,90vw);padding:34px 20px;text-align:center;background:#0b2c50eb;border-radius:26px;border:1px solid #ffffff59;box-shadow:0 16px 80px #00294842}
+h1{margin:0 0 14px;font-size:30px;letter-spacing:3px}
+#result{white-space:pre-line;line-height:1.9;font-size:17px;color:#d8efff;margin:0 0 24px}
+#restart{background:transparent;margin:24px auto 0;font-size:15px}
+#fps{position:absolute;left:var(--edge);top:calc(var(--edge) + 65px);font:14px monospace;padding:6px 10px}
+.touch{display:none}
+@media(pointer:coarse){.touch{display:flex}.keyboard{display:none}}
+@media(max-width:750px){.brand span{display:none}.brand svg{width:40px}.stats{padding:9px 14px;gap:9px;font-size:18px;left:44%}.ring{width:18px;height:18px;border-width:4px}.tools{gap:6px}.tools button{width:37px;height:37px}.tools svg{width:19px}.readout{gap:4px}.readout svg{display:none}.readout span{font-size:10px}.readout strong{font-size:24px}.help{font-size:12px}}
+@media(max-aspect-ratio:4/5){#menu{bottom:13%}.readout{bottom:4%}.stats{top:55px;left:50%}#notice{top:25%}#guide{bottom:11%}}
+@media(max-height:550px){.help{display:none}.primary{height:40px;font-size:16px}.sheet{padding:18px}#menu{bottom:5%}.tools button{width:38px;height:38px}.stats{padding:6px 14px}}
+.sky-back{pointer-events:auto;color:white;text-decoration:none;font-size:14px;padding:10px 13px;line-height:1.4;display:inline-block}.sheet .sky-back{margin-top:8px}header .sky-back{margin-right:auto;margin-left:12px}@media(max-width:900px){header .brand{display:none}header .sky-back{margin:0;padding:10px;font-size:13px}}@media(max-width:520px){header .stats{top:48px;left:50%}}@media(min-width:521px) and (max-width:750px){header .stats{left:50%}}</style>
+</head>
+<body>
+<canvas aria-label="海島飛行遊戲，操縱飛機穿越金環"></canvas>
+<main>
+<header>
+<div class="brand"><svg viewBox="0 0 60 44" style="stroke:none;fill:white"><path d="M0 9h31l-5 7H7zm9 10h15l-5 7h-4zm9 10h13L51 2h9L34 41h-9z"/><path d="M34 9h8L30 26h-8z" fill="#ffdb45"/></svg><span>SKYLOOP</span></div>
+<a class="glass sky-back" href="/#skyloop">← 返回專區</a><div class="row stats glass"><span><b class="ring"></b><b id="hits">00</b><small>/ 12</small></span><i></i><span><svg viewBox="0 0 24 24" style="fill:#ffda4a;stroke:#ffda4a"><path d="m12 2 3 6.2 7 .9-5 4.9 1.2 7-6.2-3.3L5.8 21 7 14 2 9.1l7-.9Z"/></svg><b id="score">0000</b></span></div>
+<div class="row tools">
+<button id="sound" class="glass" title="切換音效 (M)" aria-label="切換音效"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3Z" fill="currentColor"/><path id="waves" d="M16 8q4 4 0 8m3-11q7 7 0 14"/></svg></button>
+<button id="pause" class="glass" title="暫停 (P)" aria-label="暫停" hidden><svg viewBox="0 0 24 24" style="stroke-width:4"><path d="M8 5v14m8-14v14"/></svg></button>
+</div>
+</header>
+<div class="readout speed"><svg viewBox="0 0 24 24"><path d="M3 19a10 10 0 1 1 18 0M12 14l6-7M4 12h2m6-8v2m8 6h-2"/><circle cx="12" cy="14" r="1.5"/></svg><strong id="speed">65</strong><span>KM/H</span></div>
+<div class="readout height"><svg viewBox="0 0 24 24"><path d="M2 19 10 5l8 14H2Zm12-7 3-5 6 12h-5M7 11l3 2 3-2"/></svg><strong id="alt">19</strong><span>M</span></div>
+<div id="menu" hidden>
+<button class="primary" id="start"><svg viewBox="0 0 20 20"><path d="M3 1 19 10 3 19Z"/></svg>開始飛行</button>
+<div class="row help keyboard"><kbd>W A S D</kbd> 或 <kbd>← ↑ ↓ →</kbd> 操控 <b>·</b> <kbd>空白鍵</kbd> 加速</div>
+<div class="row help touch">拖曳控制方向 · 雙指加速</div>
+</div>
+<div id="guide" class="glass" hidden></div>
+<div id="notice" role="status" hidden></div>
+<div id="fps" class="glass" hidden></div>
+<div id="overlay" hidden><div class="sheet">
+<h1 id="headline"></h1><p id="result"></p>
+<button class="primary" id="resume">繼續飛行</button><button id="restart">重新開始</button><a class="sky-back" href="/#skyloop">← 返回海島飛行專區</a>
+</div></div>
+<div id="loading" class="glass">正在準備 WebGPU…</div>
+</main>
+<script id="wgsl" type="text/wgsl">// 兩個 vec4 對應 JavaScript 上傳的八個浮點數。
+struct Frame {
+  eye: vec4f,  // xyz 相機位置，w 時間
+  lens: vec4f, // 長寬比、焦距、俯角的 sin 和 cos
+}
+@group(0) @binding(0) var<uniform> frame: Frame;
+
+struct Vertex {
+  @builtin(position) position: vec4f,
+  @location(0) color: vec3f,
+  @location(1) dist: f32
+}
+
+@vertex fn geometry(@location(0) pos: vec3f, @location(1) color: vec3f) -> Vertex {
+  let p = pos - frame.eye.xyz;
+  let l = frame.lens;
+  let z = -p.z*l.w - p.y*l.z;
+  let y = p.y*l.w - p.z*l.z;
+  // WebGPU 的裁切深度是 [0, w]。近面 0.15，遠面約 500。
+  let clip = vec4f(p.x*l.y/l.x, y*l.y, z*1.0003 - 0.15, z);
+  return Vertex(clip, color, z);
+}
+
+@fragment fn surface(v: Vertex) -> @location(0) vec4f {
+  let fog = 1.0 - exp(-pow(max(v.dist - 20.0, 0.0)*0.0075, 1.65));
+  return vec4f(mix(v.color, vec3f(0.75,0.91,0.99), fog), 1.0);
+}
+
+struct SkyVertex {
+  @builtin(position) position: vec4f,
+  @location(0) uv: vec2f
+}
+
+@vertex fn background(@builtin(vertex_index) index: u32) -> SkyVertex {
+  let uv = array(vec2f(-1,-1),vec2f(3,-1),vec2f(-1,3))[index];
+  return SkyVertex(vec4f(uv, 0.99999, 1), uv);
+}
+
+fn hash(p: vec2f) -> f32 {
+  let a = fract(vec3f(p.xyx)*vec3f(0.1031, 0.1030, 0.0973));
+  let b = a + dot(a, a.yzx + 33.33);
+  return fract((b.x + b.y) * b.z);
+}
+
+@fragment fn ocean(v: SkyVertex) -> @location(0) vec4f {
+  let l = frame.lens;
+  let i = v.uv * vec2f(l.x, 1) / l.y;
+  let ray = normalize(vec3f(i.x, i.y*l.w - l.z, -l.w - i.y*l.z));
+  let sun = normalize(vec3f(0.58,0.261,-1.0));
+  let light = max(dot(ray, sun), 0.0);
+  let haze = vec3f(0.81, 0.95, 1);
+  var rgb = mix(haze, vec3f(0.085,0.56,0.92), smoothstep(0.0,0.43,ray.y));
+  rgb += vec3f(1,0.85,0.55)*(pow(light,12)*0.29 + pow(light,300)*0.45
+                             + 0.72*smoothstep(0.9989,0.9991,light));
+  if (ray.y < 0.0) {
+    let d = (frame.eye.y + 9.0) / -ray.y;
+    let p = frame.eye.xz + ray.xz*d;
+    let t = frame.eye.w;
+    let wave = sin(p.x*0.35 + p.y*0.26 + t) + sin(p.y*1.25 - t);
+    let cell = p*vec2f(0.29,2.5) + vec2f(wave*0.2,t*0.27);
+    let fleck = hash(floor(cell));
+    let glitter = pow(max(dot(reflect(ray,vec3f(0,1,0)),sun),0.0),24);
+    let edge = abs(fract(cell)-0.5);
+    let ripple = (1.0 - smoothstep(0.32,0.52,edge.x + edge.y*0.68)) *
+                 smoothstep(0.91 - glitter*0.28,1.0,fleck);
+    var water = mix(vec3f(0.025,0.48,0.77),vec3f(0.06,0.82,0.81),
+                    clamp(-ray.y*1.12 + wave*0.035,0.0,1.0));
+    water += vec3f(0.63,0.92,1.0)*(ripple*(0.48+glitter) + glitter*0.2);
+    rgb = mix(water, haze, smoothstep(65.0,285.0,d));
+  }
+  return vec4f(rgb,1);
+}
+</script>
+<script>
+'use strict';
+// 公尺、秒。s 是沿航線前進的距離，在場景內對應到 -Z。
+const course = [
+  [0, 10], [5, 12], [-3, 14], [-8, 8], [0, 6], [8, 11],
+  [5, 16], [-5, 13], [-9, 7], [1, 9], [8, 15], [0, 12]
+].map(([x, y], i) => ({x, y, s: 20 + i * 49}));
+
+const radius = 3.35;
+const clamp = (x, min, max) => Math.max(min, Math.min(x, max));
+
+function newFlight() {
+  return { x: 0, y: 10, s: 0, vx: 0, vy: 0, speed: 18, time: 0,
+           next: 0, hits: 0, streak: 0, score: 0, done: false };
+}
+
+// 純模擬函式。畫面和鍵盤均由外層管理，方便測試或改用其他輸入裝置。
+function advance(f, input, dt, onGate) {
+  if (f.done) return;
+  const ease = 1 - Math.exp(-8 * dt);
+  f.speed += ((input.boost ? 29 : 18) - f.speed) * ease;
+  f.vx += (input.x * 10 - f.vx) * ease;
+  f.vy += (input.y * 8 - f.vy) * ease;
+  const startX = f.x, startY = f.y;
+  f.x = clamp(f.x + f.vx * dt, -13, 13);
+  f.y = clamp(f.y + f.vy * dt, 4, 18);
+  f.s += f.speed * dt;
+  f.time += dt;
+
+  const target = course[f.next];
+  if (target && f.s >= target.s) {
+    // 在穿越圓環平面的瞬間，以機身中心計分。
+    const back = (f.s - target.s) / (f.speed * dt);
+    const dx = f.x + (startX - f.x) * back - target.x;
+    const dy = f.y + (startY - f.y) * back - target.y;
+    const hit = Math.hypot(dx, dy) <= radius;
+    f.streak = hit ? f.streak + 1 : 0;
+    const points = hit ? 100 + 20 * Math.min(5, f.streak - 1) : 0;
+    f.score += points;
+    if (hit) f.hits++;
+    f.next++;
+    onGate(hit, points, target);
+  }
+  f.done = f.s >= course.at(-1).s + 22;
+}
+
+if (typeof module !== 'undefined') module.exports = {course, newFlight, advance, radius};
+
+const TAU = 2*Math.PI;
+const {sin,cos} = Math;
+
+// 每個頂點由位置 xyz 和顏色 rgb 組成。用不同亮度凸顯低多邊形的切面。
+class Mesh {
+  constructor() {
+    this.data = [];
+    this.transform = null;
+  }
+  tri(a,b,c,hex,light=1) {
+    const r = (hex>>16)*light/255, g = ((hex>>8)&255)*light/255, bl = (hex&255)*light/255;
+    for (const p of [a,b,c]) {
+      const v = this.transform ? this.transform(...p) : p;
+      this.data.push(v[0],v[1],v[2], r,g,bl);
+    }
+  }
+  quad(a,b,c,d,hex,k) {
+    this.tri(a,b,c,hex,k);
+    this.tri(a,c,d,hex,k);
+  }
+  // 垂直截錐。讓上下半徑相同就能做出柱子。
+  tower(x,y,z,bottom,top,height,hex,n=10) {
+    for (let i=0; i<n; i++) {
+      const a = i*TAU/n, b = (i+1)*TAU/n;
+      const p = (angle,r,h) => [x+r*cos(angle),y+h,z+r*sin(angle)];
+      const c = p(b,top,height), d = p(a,top,height);
+      this.quad(p(a,bottom,0),p(b,bottom,0),c,d,hex,0.83+0.17*cos(a-0.15));
+      if (top) this.tri([x,y+height,z],c,d,hex,1.05);
+      if (bottom) this.tri([x,y,z],p(a,bottom,0),p(b,bottom,0),hex,0.65);
+    }
+  }
+  oval(x,y,z,w,h,d,col,n=10,m=6) {
+    const p = (a,v) => [x+w*cos(a)*cos(v), y+h*sin(v), z+d*sin(a)*cos(v)];
+    for (let i=0; i<n; i++) for (let j=0; j<m; j++) {
+      const a=i*TAU/n,b=a+TAU/n,u=j*Math.PI/m-Math.PI/2,v=u+Math.PI/m;
+      const shade = 0.86+0.14*sin((u+v)/2)+0.085*cos(a)*cos(u);
+      this.quad(p(a,u),p(b,u),p(b,v),p(a,v),typeof col==='function'?col(i,j):col,shade);
+    }
+  }
+  finish() { return new Float32Array(this.data); }
+}
+
+function landscape() {
+  const m = new Mesh();
+  let seed = 123;
+  const rand = () => (seed = seed*16807%2147483647)/2147483647;
+  function pine(x,y,z,h) {
+    m.tower(x,y,z,h*0.055,h*0.035,h*0.54,0x784633,5);
+    m.tower(x,y+h*0.24,z,h*0.27,0,h*0.56,0x127660,7);
+    m.tower(x,y+h*0.49,z,h*0.21,0,h*0.51,rand()<0.5?0x33ae66:0x68c355,7);
+  }
+  function lighthouse(x,y,z) {
+    m.tower(x,y,z,2.05,1.86,0.8,0x425679);
+    for(let i=0;i<5;i++) m.tower(x,y+0.8+i*1.75,z,1.68-i*0.135,1.545-i*0.135,1.75,i%2?0xf54732:0xfff5d8,14);
+    for(let i=0;i<3;i++) {
+      const r=1.56-i*0.27;
+      for(let j=0;j<6;j++){
+        const a=j*TAU/6;
+        m.oval(x+cos(a)*r,y+1.66+3.5*i,z+sin(a)*r,0.23,i?0.39:0.82,0.23,0x284364,8,4);
+      }
+    }
+    m.tower(x,y+9.55,z,1.36,1.58,0.48,0x243954,14);
+    m.tower(x,y+10,z,0.96,0.96,1.55,0xffdf68);
+    for(let i=0;i<8;i++) m.tower(x+cos(i*TAU/8)*0.98,y+10,z+sin(i*TAU/8)*0.98,0.064,0.064,1.55,0x283652,5);
+    m.tower(x,y+11.55,z,1.48,0.14,1.15,0xff4428);
+    m.tower(x,y+12.7,z,0.09,0.08,1.28,0x283652);
+    m.tri([x,y+14,z],[x+1.85,y+13.65,z],[x,y+13.28,z],0xff3e2a);
+  }
+  function island(x,z,r,y,beacon=false) {
+    const n=13;
+    const coast = Array.from({length:n},(_,i) => {
+      const a=i*TAU/n, k=r*(0.86+rand()*0.23);
+      const at=(s,h)=>[x+cos(a)*k*s,h,z+sin(a)*k*s];
+      return [at(1.18,-9.2),at(1.06,-8.6),at(1,-7.9),at(0.86,y-1.3-rand()),at(0.77,y),at(0.57,y+0.35)];
+    });
+    const colors = [0x82f3ef,0xffdf9d,0x91767a,0xc5926e,0x97d252];
+    coast.forEach((row,i)=>{
+      const other=coast[(i+1)%n];
+      for(let j=0;j<5;j++) {
+        const l=0.82+0.18*cos(i*TAU/n);
+        const k=j===2||j===3?l:1;
+        m.tri(row[j],other[j],row[j+1],colors[j],k);
+        m.tri(row[j+1],other[j+1],other[j],colors[j],k*(0.87+rand()*0.16));
+      }
+      m.tri(row[5],other[5],[x,y+0.35,z],0x9cda50,0.94+rand()*0.09);
+    });
+    for(let i=0;i<13;i++) {
+      const a=rand()*TAU, d=r*(0.24+rand()*0.4);
+      pine(x+d*cos(a),y,z+d*sin(a),2+rand()*3.7);
+    }
+    if(beacon) lighthouse(x,y+0.35,z);
+    else for(let i=0;i<4;i++) {
+      const h=rand()*r*0.82+2;
+      m.tower(x+(rand()-0.5)*r*0.6,y,z-r*0.13,r*0.38,0.1,h,0x379b69,6);
+    }
+  }
+  function balloon(x,y,z,r,col) {
+    m.oval(x,y,z,r,r*1.12,r,i=>i%4<2?col:0xfff7da,16,9);
+    m.tower(x,y-1.28*r,z,0.17*r,0.52*r,0.38*r,col);
+    m.tower(x,y-1.82*r,z,0.16*r,0.23*r,0.32*r,0x955834,6);
+    for(const sign of [-1,1]) m.tower(x+sign*r*0.17,y-1.5*r,z,0.02*r,0.02*r,0.35*r,0x573c36,4);
+  }
+  island(-23,-23,10,5,true);
+  island(26,-30,12,2.8);
+  island(36,-7,16,-4);
+  balloon(16,20,-33,3.25,0xff5037);
+  balloon(-21,22,-63,2.55,0xffaf13);
+  for(let i=0;i<18;i++) {
+    const sign=i%2?1:-1;
+    island(sign*(29+rand()*12),-72-i*32,8+rand()*6,rand()*12-3,i%5===2);
+    if(i%3===1) balloon(-sign*(17+rand()*14),19+rand()*12,-85-i*32,3+rand()*2,i%2?0xff5436:0xffae19);
+  }
+  for(let i=0;i<80;i++) {
+    const side=i%2?1:-1;
+    const z= -i*10, h=20+rand()*39;
+    const x=side*(68+rand()*60);
+    m.tower(x,-10,z,26+rand()*15,rand()*7,h,0x4976a1,7);
+    m.tower(x*0.66,-10,z,17,rand()*6,h*0.52,0x308b91,7);
+  }
+  for(let i=0;i<46;i++) {
+    const x= (i%2?1:-1)*(12+rand()*93), y=23+rand()*22,z=-28-i*17;
+    for(let j=0;j<6;j++) m.oval(x+6*j-15,y+rand()*3,z+rand()*7,6+rand()*7,2+rand()*6,7,0xffffff,8,5);
+  }
+  return m.finish();
+}
+
+function plane(m,f,t) {
+  const roll = -f.vx*0.056 + 0.022*sin(t*1.8);
+  const pitch = f.vy*0.038;
+  const bob = sin(t*2.6)*0.055;
+  m.transform = (x,y,z) => {
+    const u = x*cos(roll)-y*sin(roll), v = x*sin(roll)+y*cos(roll);
+    return [f.x+u-z*f.vx*0.014,f.y+bob+v*cos(pitch)-z*sin(pitch),-f.s+v*sin(pitch)+z*cos(pitch)];
+  };
+  const red=0xf42d20, cream=0xfff6d9, dark=0x21314a, orange=0xffac17;
+
+  // 機身沿 Z 軸用多段橢圓截面連接。
+  const hull = [[-1.86,0.27,dark],[-1.72,0.42,cream],[-1.54,0.47,red],
+    [-0.7,0.52,red],[0.25,0.46,red],[0.68,0.355,cream],[0.83,0.32,red],[1.8,0.13,red],[2,0.01]];
+  for(let i=0; i<hull.length-1; i++) {
+    const p = (j,a) => [cos(a)*hull[j][1],sin(a)*hull[j][1],hull[j][0]];
+    for(let j=0;j<14;j++) {
+      const a=j*TAU/14,b=(j+1)*TAU/14;
+      m.quad(p(i,a),p(i,b),p(i+1,b),p(i+1,a),hull[i][2],0.76+0.27*sin(a+0.56));
+    }
+  }
+  m.oval(0,0,-1.85,0.25,0.25,0.35,orange);
+  m.oval(0,0.403,-0.28,0.36,0.43,0.74,(i,j)=>j>5?0x99e4ff:j>4?0x3984ab:j>3?0x225075:dark,16,10);
+  m.oval(0,0.43,-0.21,0.352,0.426,0.045,dark);
+  for(const side of [-1,1]) {
+    // 機翼前緣、後緣和翼端
+    function wing(profile,base) {
+      const point=(i,d,h)=>{
+        const [span,lead,trail]=profile[i];
+        return [side*span,base+span*0.052+h,lead+(trail-lead)*d];
+      };
+      for(let i=0;i<profile.length-1;i++) {
+        const color=profile[i][3],j=i+1;
+        for(const [a,b,h,k,l] of [[0,0.24,0,0.1,1.13],[0.24,0.79,0.1,0.05,1],[0.79,1,0.05,0,0.81],[1,0,0,0,0.55]]) {
+          m.quad(point(i,a,h),point(i,b,k),point(j,b,k),point(j,a,h),color,l);
+        }
+      }
+    }
+    wing([[0.19,-1.08,0.44,red],[1.76,-0.88,0.3,cream],[2.05,-0.84,0.27,red],
+      [2.23,-0.82,0.25,cream],[2.52,-0.78,0.22,red],[3.12,-0.7,0.14,red],[3.3,-0.56,0.02,orange],[3.34,-0.3,-0.16]],-0.08);
+    wing([[0,1.13,1.95,red],[0.87,1.37,1.95,cream],[1.05,1.43,1.95,red],[1.29,1.53,1.93,red],[1.35,1.74,1.83]],0.015);
+    const edge = (z,y) => [side*0.046,y,z];
+    m.quad(edge(0.81,0.12),edge(1.49,0.96),edge(1.82,0.96),edge(2,0.04),red);
+    m.quad(edge(1.49,0.96),edge(1.59,1.08),edge(1.79,1.08),edge(1.82,0.96),cream);
+    // 螺旋槳
+    const blade=(a,b)=>[side*(cos(t*46)*a+sin(t*46)*b),side*(sin(t*46)*a-cos(t*46)*b),-1.94];
+    m.quad(blade(0,-0.06),blade(0,0.08),blade(1.26,0.035),blade(1.26,-0.08),dark);
+    m.quad(blade(1.26,-0.08),blade(1.26,0.035),blade(1.44,0.03),blade(1.44,-0.06),orange);
+    const length = (f.speed-18)*0.44;
+    m.tri([side*3.23,0.11,0],[side*3.29,0.11,0],[side*3.26,0.11,length],0xe4fbff);
+  }
+  m.quad([-.046,.04,2],[.046,.04,2],[.046,1.08,1.79],[-.046,1.08,1.79],0xb11e21);
+  m.transform=null;
+}
+
+function gate(m, target, active, t) {
+  const {x,y,s}=target, n=64;
+  const p=(a,r,z)=>[x+cos(a)*r,y+sin(a)*r,z-s];
+  for(let i=0;i<n;i++) {
+    const a=i*TAU/n,b=(i+1)*TAU/n;
+    const k = 0.94+0.12*sin(a*3+t*3);
+    const stripe = (i+1)%16<2;
+    const band=(r,h,u,v,c,l=1)=>m.quad(p(a,r,h),p(b,r,h),p(b,u,v),p(a,u,v),c,l);
+    band(radius,-0.19,radius,0.13,0xff8b0a);
+    band(radius,0.13,radius+0.09,0.23,0xfffb9c);
+    band(radius+0.09,0.23,radius+0.37,0.23,stripe?0xffffec:0xffcb10,k);
+    band(radius+0.37,0.23,radius+0.46,0.09,0xff8700);
+    band(radius+0.46,0.09,radius+0.46,-0.19,0xde6900);
+    if(active) band(radius-0.14,0,radius-0.09,0,0xfffdc2);
+  }
+  if(active) for(let i=0;i<12;i++) {
+    const a=TAU*i/12+t*0.41, r=4.22+0.13*sin(2*t+i);
+    const size=0.09+0.055*sin(5*t+i);
+    m.quad(p(a,r-size,0),p(a+size/6,r,0),p(a,r+size,0),p(a-size/6,r,0),0xfff77e);
+  }
+}
+
+function movingObjects(f,t,particles) {
+  const m=new Mesh();
+  for(let i=f.next;i<Math.min(course.length,f.next+4);i++) gate(m,course[i],i===f.next,t);
+  for(const p of particles) {
+    const a=t-p.birth;
+    if(a>0.77) continue;
+    const x=p.x+p.vx*a, y=p.y+p.vy*a-6*a*a, z=p.z+a*5, r=0.145*(1-a/0.77);
+    m.quad([x-r,y,z],[x,y+r*2,z],[x+r,y,z],[x,y-r*2,z],p.color);
+  }
+  plane(m,f,t);
+  return m.finish();
+}
+
+// 靜態地形只上傳一次。每幀只更新相機和會移動的模型。
+async function createRenderer(canvas, code, world) {
+  if (!navigator.gpu) throw Error('瀏覽器未提供 WebGPU，請用 Chrome 或 Edge 開啟並啟用硬體加速。');
+  const adapter = await navigator.gpu.requestAdapter();
+  if (!adapter) throw Error('找不到 WebGPU 裝置，請檢查硬體加速及顯示驅動程式。');
+  const device = await adapter.requestDevice();
+  device.lost.then(info => fail('圖形裝置已中斷，請重新載入。' + info.message));
+  device.onuncapturederror = e => fail(e.error.message);
+  const context = canvas.getContext('webgpu');
+  const format = navigator.gpu.getPreferredCanvasFormat();
+  context.configure({device, format, alphaMode: 'opaque'});
+  const module = device.createShaderModule({code});
+  const errors = (await module.getCompilationInfo()).messages.filter(m => m.type === 'error');
+  if (errors.length) throw Error(errors.map(m => m.lineNum + ' ' + m.message).join('\n'));
+
+  const uniform = device.createBuffer({size: 32, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST});
+  const binding = device.createBindGroupLayout({entries: [{
+    binding: 0, visibility: GPUShaderStage.VERTEX | GPUShaderStage.FRAGMENT, buffer: {}
+  }]});
+  const group = device.createBindGroup({layout: binding, entries: [{binding: 0, resource: {buffer:uniform}}]});
+  const layout = device.createPipelineLayout({bindGroupLayouts: [binding]});
+  const samples = 4;
+  const vertexLayout = {arrayStride: 24, attributes: [
+    {shaderLocation: 0, offset: 0, format: 'float32x3'},
+    {shaderLocation: 1, offset: 12, format: 'float32x3'}
+  ]};
+  function pipeline(sky) {
+    return device.createRenderPipelineAsync({
+      layout,
+      vertex: {module, entryPoint: sky ? 'background' : 'geometry', buffers: sky ? [] : [vertexLayout]},
+      fragment: {module, entryPoint: sky ? 'ocean' : 'surface', targets: [{format}]},
+      primitive: {topology: 'triangle-list'},
+      multisample: {count:samples},
+      depthStencil: {format: 'depth24plus', depthWriteEnabled: !sky, depthCompare: sky ? 'always' : 'less'}
+    });
+  }
+  const [sky, models] = await Promise.all([pipeline(true), pipeline(false)]);
+  const meshBuffer = size => device.createBuffer({size, usage: GPUBufferUsage.VERTEX | GPUBufferUsage.COPY_DST});
+  const land = meshBuffer(world.byteLength);
+  device.queue.writeBuffer(land, 0, world);
+  let dynamic = meshBuffer(1024 * 1024);
+  let color, depth;
+  function texture(format, sampleCount) {
+    return device.createTexture({
+      size:[canvas.width, canvas.height], format, sampleCount, usage:GPUTextureUsage.RENDER_ATTACHMENT
+    });
+  }
+  return function render(camera, mesh) {
+    const scale = Math.min(devicePixelRatio, Math.sqrt(1800000 / (innerWidth * innerHeight)));
+    const w = Math.max(1,Math.round(innerWidth*scale)), h = Math.max(1,Math.round(innerHeight*scale));
+    if (!depth || w !== canvas.width || h !== canvas.height) {
+      canvas.width = w;
+      canvas.height = h;
+      color?.destroy();
+      depth?.destroy();
+      color = texture(format, samples);
+      depth = texture('depth24plus', samples);
+    }
+    const tilt = 0.145;
+    const frame = new Float32Array([...camera,w/h,Math.min(1.84,1.55*w/h),Math.sin(tilt),Math.cos(tilt)]);
+    device.queue.writeBuffer(uniform, 0, frame);
+    if (mesh.byteLength > dynamic.size) {
+      dynamic.destroy();
+      dynamic = meshBuffer(mesh.byteLength * 2);
+    }
+    device.queue.writeBuffer(dynamic, 0, mesh);
+    const encoder = device.createCommandEncoder();
+    const pass = encoder.beginRenderPass({
+      colorAttachments: [{view: color.createView(),resolveTarget: context.getCurrentTexture().createView(),
+        loadOp: 'clear', clearValue: [0,0,0,1], storeOp: 'discard'}],
+      depthStencilAttachment: {view:depth.createView(), depthLoadOp:'clear',depthClearValue:1,depthStoreOp:'discard'}
+    });
+    pass.setBindGroup(0, group);
+    pass.setPipeline(sky);
+    pass.draw(3);
+    pass.setPipeline(models);
+    pass.setVertexBuffer(0, land);
+    pass.draw(world.length / 6);
+    pass.setVertexBuffer(0, dynamic);
+    pass.draw(mesh.length / 6);
+    pass.end();
+    device.queue.submit([encoder.finish()]);
+  };
+}
+
+// 世界座標使用公尺。飛機沿著 -Z 軸前進，Y 軸向上。
+const $ = id => document.getElementById(id);
+const canvas = document.querySelector('canvas');
+let flight = newFlight(), state = 'loading', draw;
+let clock = 0, particles = [], noticeUntil = 0;
+let sound = true, audio;
+const held = new Set(), pointers = new Map();
+const pad = (x,n=2) => String(x).padStart(n,'0');
+document.querySelector('.stats small').textContent = '/ ' + course.length;
+
+function fail(message) {
+  console.error(message);
+  state = 'error';
+  for(const id of ['menu','overlay','pause','guide']) $(id).hidden = true;
+  $('loading').textContent = message;
+  $('loading').hidden = false;
+}
+
+function beep(hz,delay=0) {
+  if(!sound || !window.AudioContext) return;
+  audio ??= new AudioContext();
+  if(audio.state === 'suspended') audio.resume();
+  const osc=audio.createOscillator(), gain=audio.createGain(), t=audio.currentTime+delay;
+  osc.frequency.value=hz;
+  gain.gain.setValueAtTime(0,t);
+  gain.gain.linearRampToValueAtTime(0.065,t+0.012);
+  gain.gain.exponentialRampToValueAtTime(0.0001,t+0.27);
+  osc.connect(gain).connect(audio.destination);
+  osc.start(t);
+  osc.stop(t+0.3);
+}
+
+function setState(mode) {
+  state=mode;
+  held.clear();
+  pointers.clear();
+  $('menu').hidden=mode!=='ready';
+  $('pause').hidden=mode!=='flying';
+  $('overlay').hidden=!['paused','finished'].includes(mode);
+  $('guide').hidden=true;
+  $('notice').hidden=true;
+  $('loading').hidden=true;
+  if(mode==='paused' || mode==='finished') {
+    const end=mode==='finished';
+    $('headline').textContent=end ? (flight.hits===course.length?'完美飛行！':'飛抵終點') : '飛行暫停';
+    $('resume').textContent=end?'再飛一次':'繼續飛行';
+    $('restart').textContent=end?'回到起點':'重新開始';
+    $('result').textContent='穿越 '+flight.hits+' / '+course.length+' 個金環　·　'+flight.score+' 分\n'+
+      (end ? '飛行時間 '+flight.time.toFixed(2)+' 秒' : '對準金環中心，連續穿越可加分');
+  }
+}
+
+function start(ready=false) {
+  flight=newFlight();
+  remainder=0;
+  particles=[];
+  noticeUntil=0;
+  setState(ready?'ready':'flying');
+  if(!ready) {beep(440);beep(660,0.12);}
+}
+function pause() {
+  if(state==='flying') setState('paused');
+  else if(state==='paused') setState('flying');
+}
+function mute() {
+  sound=!sound;
+  $('sound').setAttribute('aria-pressed',String(!sound));
+  $('waves').setAttribute('d',sound?'M16 8q4 4 0 8m3-11q7 7 0 14':'M16 9l6 6m-6 0 6-6');
+  beep(660);
+}
+$('sound').onclick=mute;
+$('start').onclick=()=>start();
+$('pause').onclick=pause;
+$('resume').onclick=()=>state==='paused'?pause():start();
+$('restart').onclick=()=>start(state==='finished');
+
+window.addEventListener('keydown', e=>{
+  if(e.ctrlKey || e.metaKey || e.altKey) return;
+  const k=e.code;
+  if(k==='Space'||k.startsWith('Arrow')) e.preventDefault();
+  if(e.repeat) return;
+  if(k==='KeyM') mute();
+  if(k==='F3') {e.preventDefault(); $('fps').hidden=!$('fps').hidden;}
+  if(k==='KeyP'||k==='Escape') pause();
+  if(k==='KeyR' && ['paused','finished','flying'].includes(state)) start();
+  if(k==='Space' || (k==='Enter' && document.activeElement.tagName!=='BUTTON')) {
+    if(state==='finished'||state==='ready') {start();return;}
+    if(state==='paused') {pause();return;}
+  }
+  held.add(k);
+});
+window.addEventListener('keyup', e=>held.delete(e.code));
+window.addEventListener('blur',()=>{if(state==='flying') pause();});
+canvas.onpointerdown=e=>{
+  if(state!=='flying') return;
+  canvas.setPointerCapture(e.pointerId);
+  pointers.set(e.pointerId,{x:e.clientX,y:e.clientY,dx:0,dy:0});
+};
+canvas.onpointermove=e=>{
+  const p=pointers.get(e.pointerId);
+  if(p) {p.dx=e.clientX-p.x;p.dy=p.y-e.clientY;}
+};
+canvas.onlostpointercapture=canvas.onpointercancel=canvas.onpointerup=e=>pointers.delete(e.pointerId);
+function controls() {
+  const p=pointers.values().next().value;
+  const down=(a,b)=>Number(held.has(a)||held.has(b));
+  return {
+    x:p?clamp(p.dx/58,-1,1):down('KeyD','ArrowRight')-down('KeyA','ArrowLeft'),
+    y:p?clamp(p.dy/58,-1,1):down('KeyW','ArrowUp')-down('KeyS','ArrowDown'),
+    boost:held.has('Space')||pointers.size>1
+  };
+}
+
+function gateEvent(hit, points, target) {
+  noticeUntil=clock+0.85;
+  $('notice').textContent=hit?'+'+points+(flight.streak>1?'　'+flight.streak+' 連擊':''):'錯過金環';
+  if(!hit) {beep(165);return;}
+  const freq=570+Math.min(6,flight.streak)*45;
+  beep(freq);beep(freq*1.5,0.085);
+  particles=[];
+  for(let i=0;i<48;i++) {
+    const a=TAU*i/48;
+    particles.push({x:target.x+radius*cos(a),y:target.y+radius*sin(a),z:-target.s,
+      vx:cos(a)*Math.random()*5,vy:sin(a)*5+2,birth:clock,color:i%2?0xffdc2a:0xfff9db});
+  }
+}
+
+function hud() {
+  const f=flight;
+  $('hits').textContent=pad(f.hits);
+  $('score').textContent=pad(f.score,4);
+  $('speed').textContent=Math.round(f.speed*3.6);
+  $('alt').textContent=Math.round(f.y+9);
+  $('notice').hidden=clock>noticeUntil || state!=='flying';
+  if(state!=='flying') return;
+  const g=course[f.next];
+  const dx=g?g.x-f.x:0, dy=g?g.y-f.y:0;
+  const aligned=Math.hypot(dx,dy)<=radius;
+  const arrows=['→','↘','↓','↙','←','↖','↑','↗'];
+  const arrow=arrows[(Math.round(Math.atan2(-dy,dx)*4/Math.PI)+8)%8];
+  $('guide').hidden=false;
+  $('guide').textContent=!g?'飛向終點':(aligned?'◎  已對準':arrow+'  金環方向')+'　'+Math.ceil(g.s-f.s)+' m';
+}
+
+let last=0, logAt=0, frames=0, remainder=0, dirty=true;
+window.addEventListener('resize',()=>{dirty=true;});
+function frame(now) {
+  if(state==='error') return;
+  const dt=Math.min(0.1,(now-last)/1000);
+  last=now;
+  if(state==='flying'||state==='ready') {
+    dirty=true;
+    clock+=dt;
+    if(state==='flying') {
+      const input=controls();
+      remainder+=dt;
+      while(remainder>=1/120) {
+        advance(flight,input,1/120,gateEvent);
+        remainder-=1/120;
+      }
+      if(flight.done) {setState('finished');beep(660);beep(880,0.15);beep(1320,0.3);}
+    }
+    hud();
+    frames++;
+    if(now-logAt>=600) {
+      $('fps').textContent='WebGPU  ·  '+Math.round(frames*1000/(now-logAt))+' FPS';
+      logAt=now;frames=0;
+    }
+  }
+  if(dirty) {
+    const f=flight;
+    const camera=[f.x,f.y+3.55,9.2-f.s,clock];
+    draw(camera,movingObjects(f,clock,particles));
+    dirty=false;
+  }
+  requestAnimationFrame(frame);
+}
+
+async function boot() {
+  draw=await createRenderer(canvas,$('wgsl').textContent,landscape());
+  setState('ready');
+  requestAnimationFrame(frame);
+}
+boot().catch(error=>fail(error.message));
+
+</script>
+</body>
+</html>
