@@ -32,7 +32,7 @@
   "vars": {
     "GEMINI_MODEL": "gemini-3.1-flash-lite",
     "TURNSTILE_SITEKEY": "0x4AAAAAAGtdYqB02ar9DTOV",
-    "TURNSTILE_HOSTNAMES": "home.wyc7.workers.dev"
+    "TURNSTILE_HOSTNAMES": "home.wyc7.workers.dev,wyc7.com"
   },
   "observability": {
     "enabled": true,
@@ -52,5 +52,11 @@
     "crons": [
       "30 20 * * *"
     ]
-  }
+  },
+  "routes": [
+    {
+      "pattern": "wyc7.com",
+      "custom_domain": true
+    }
+  ]
 }

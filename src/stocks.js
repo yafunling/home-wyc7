@@ -1,6 +1,6 @@
 import {noticesFor,saveFilings} from './filings.js';
 import {ensureUS,usSymbol} from './us-stocks.js';
-import {syncMicrosoft} from './msft.js';
+import {syncMicrosoft, msftCoverage} from './msft.js';
 import {monthBefore,addSources,extraEvents,revenueNotice} from './stock-dates.js';
 const base = 'https://investor.tsmc.com/chinese/';
 const ir = base+'financial-calendar', div = base+'dividends';
@@ -279,10 +279,14 @@ export async function stocks(db,user) {
         combined.push(e);
       }
       items.push(...combined.filter(e=>kinds.includes(e.kind)));
-      if(!ms||ms.errors.length){
-        if(!us)warnings.push(symbol+' 公告');
-        else for(const note of us.errors)warnings.push(symbol+' '+note);
-      }
+      if (symbol === "MSFT") {
+        const coverage=ms?.coverage || msftCoverage((ms?.items||[]).filter(e=>!ms?.errors?.length ||
+          (e.kind==="report" ? ms?.backups?.includes("SEC") : ms?.backups?.includes("股利紀錄"))));
+        const other=msftCoverage(us?.items||[]);
+        if(kinds.includes("report") && !coverage.report && !(other.report && !us.errors?.includes("財報")))warnings.push("MSFT 財報");
+        if(kinds.some(k=>k==="ex"||k==="pay") && !coverage.dividend && !(other.dividend && !us.errors?.includes("除息與股息")))warnings.push("MSFT 除息與股息");
+      } else if (!us) warnings.push(symbol + " 公告");
+      else for(const note of us.errors) warnings.push(symbol + " " + note);
       continue;
     }
     const kinds=pref.kinds||types;

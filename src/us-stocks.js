@@ -37,7 +37,7 @@ export function dividendTable(html,id){
  if(!rows.length)throw Error('dividend format');
  return {name,rows,source:sa(id)+'dividend/'};
 }
-async function get(url,json=false){
+export async function get(url,json=false){
  const r=await fetch(url,{signal:AbortSignal.timeout(7500),redirect:'manual',headers:{Accept:json?'application/json':'text/html'}});
  if(!r.ok)throw Error('HTTP '+r.status);
  if(!json)return r.text();

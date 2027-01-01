@@ -1,6 +1,8 @@
 # 阿揚世界
 
-[正式網站](https://home.wyc7.workers.dev/) 由 Cloudflare Worker `home` 提供服務。GitHub 專案名稱為 `home-wyc7`。前端使用原生 HTML、CSS 和 JavaScript，不需要編譯前端。
+[正式網站](https://wyc7.com/) 由 Cloudflare Worker `home` 提供服務。GitHub 專案名稱為 `home-wyc7`。前端使用原生 HTML、CSS 和 JavaScript，不需要編譯前端。
+
+[2027-01-01 正式站備份與還原說明](backup/2027-01-01/README.md)
 
 ## 在 Antigravity 接續開發
 

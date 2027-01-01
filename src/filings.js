@@ -69,7 +69,7 @@ export async function saveFilings(db,items){
  for(let i=0;i<ops.length;i+=40)await db.batch(ops.slice(i,i+40));
 }
 export async function secMicrosoft(){
- const r=await fetch('https://data.sec.gov/submissions/CIK0000789019.json',{headers:{'User-Agent':'AyangCalendar/1.0 (https://home.wyc7.workers.dev/)'},signal:AbortSignal.timeout(10000)});
+ const r=await fetch('https://data.sec.gov/submissions/CIK0000789019.json',{headers:{'User-Agent':'AyangCalendar/1.0 (https://wyc7.com/)'},signal:AbortSignal.timeout(10000)});
  if(!r.ok)throw Error('SEC '+r.status);
  const a=(await r.json()).filings.recent;
  const items=[];
